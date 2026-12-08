@@ -20,6 +20,21 @@ class ProductController
 		], 'Produits');
 	}
 
+	public static function show($id): void
+	{
+		if (!Flight::roleAccess()->authorize('products.view')) {
+			return;
+		}
+
+		$product = ProductModel::findActive((int) $id);
+		if ($product === null) {
+			Flight::notFound();
+			return;
+		}
+
+		page('products/show', ['product' => $product], $product['name']);
+	}
+
 	public static function newForm(): void
 	{
 		if (!Flight::roleAccess()->authorize('products.create')) {

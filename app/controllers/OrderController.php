@@ -4,16 +4,71 @@ class OrderController
 {
     public static function index(): void
     {
+        $user = current_user();
+        if ($user !== null && $user['role'] === 'utilisateur') {
+            if (!Flight::roleAccess()->authorize('orders.view')) return;
+            $filters = self::listFiltersFromRequest();
+            if ($filters === null) return;
+            page('orders/customer-index', [
+                'orders' => OrderModel::forUser((int) $user['id'], $filters),
+                'filters' => $filters,
+                'statuses' => OrderModel::STATUSES,
+                'sorts' => OrderModel::SORTS,
+            ], 'Mes commandes');
+            return;
+        }
+
         if (!Flight::roleAccess()->authorize('orders.approve')) return;
-        page('orders/index', ['orders' => OrderModel::pendingForApproval()], 'Commandes à valider');
+        $filters = self::listFiltersFromRequest();
+        if ($filters === null) return;
+        page('orders/index', [
+            'orders' => OrderModel::allForStaff($filters),
+            'filters' => $filters,
+            'statuses' => OrderModel::STATUSES,
+            'sorts' => OrderModel::SORTS,
+        ], 'Toutes les commandes');
+    }
+
+    private static function listFiltersFromRequest(): ?array
+    {
+        $status = $_GET['status'] ?? '';
+        $sort = $_GET['sort'] ?? 'date_desc';
+        if (
+            !is_string($status)
+            || $status !== '' && !array_key_exists($status, OrderModel::STATUSES)
+            || !is_string($sort)
+            || !array_key_exists($sort, OrderModel::SORTS)
+        ) {
+            Flight::response()->status(400);
+            Flight::response()->write('Les filtres de commandes sont invalides.');
+            return null;
+        }
+
+        return ['status' => $status, 'sort' => $sort];
     }
 
     private static function form(array $old, array $errors): void
     {
+        $user = current_user();
+        $customers = CustomerModel::allForSelect();
+        $fixedCustomer = null;
+        if ($user !== null && $user['role'] === 'utilisateur') {
+            $customer = CustomerModel::forUserAccount((int) $user['id']);
+            if ($customer === null) {
+                Flight::response()->status(403);
+                Flight::response()->write('Aucune fiche client n’est liée à ce compte.');
+                return;
+            }
+            $customers = [$customer];
+            $fixedCustomer = $customer;
+            $old['customer_id'] = (int) $customer['id'];
+        }
+
         page('orders/form', [
             'old'       => $old,
             'errors'    => $errors,
-            'customers' => CustomerModel::allForSelect(),
+            'customers' => $customers,
+            'fixedCustomer' => $fixedCustomer,
             'products'  => ProductModel::availableForOrder(),
         ], 'Nouvelle commande');
     }
@@ -29,7 +84,19 @@ class OrderController
         if (!Flight::roleAccess()->authorize('orders.create')) return;
         if (!form_begin()) return;
 
-        $r = OrderModel::validate($_POST);
+        $input = $_POST;
+        $user = current_user();
+        if ($user !== null && $user['role'] === 'utilisateur') {
+            $customer = CustomerModel::forUserAccount((int) $user['id']);
+            if ($customer === null) {
+                Flight::response()->status(403);
+                Flight::response()->write('Aucune fiche client n’est liée à ce compte.');
+                return;
+            }
+            $input['customer_id'] = (int) $customer['id'];
+        }
+
+        $r = OrderModel::validate($input);
         if ($r['errors']) { self::form($r['old'], $r['errors']); return; }
 
         try {
@@ -49,7 +116,10 @@ class OrderController
     public static function show($id): void
     {
         if (!Flight::roleAccess()->authorize('orders.view')) return;
-        $o = OrderModel::find((int) $id);
+        $user = current_user();
+        $o = $user !== null && $user['role'] === 'utilisateur'
+            ? OrderModel::findForUser((int) $id, (int) $user['id'])
+            : OrderModel::find((int) $id);
         if (!$o) { Flight::notFound(); return; }
 
         page('orders/show', ['o' => $o, 'lines' => OrderModel::lines((int) $id)], $o['reference']);

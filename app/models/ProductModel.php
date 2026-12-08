@@ -34,6 +34,18 @@ class ProductModel extends Model
     	return $statement->fetchAll();
     }
 
+    public static function findActive(int $id): ?array
+    {
+        $statement = self::db()->prepare(
+            'SELECT p.id, p.sku, p.name, p.description, p.unit_price, p.stock_qty, p.min_stock, c.name AS category_name
+             FROM products p
+             JOIN categories c ON c.id = p.category_id
+             WHERE p.id = ? AND p.deleted_at IS NULL AND p.is_active = 1'
+        );
+        $statement->execute([$id]);
+        return $statement->fetch() ?: null;
+    }
+
     public static function categories(): array
     {
     	return self::db()->query('SELECT id, name FROM categories ORDER BY name COLLATE NOCASE')->fetchAll();

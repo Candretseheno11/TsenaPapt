@@ -20,12 +20,12 @@ class AuthModel
 		$this->db->exec(
 			'CREATE TABLE IF NOT EXISTS users (
 				id INTEGER PRIMARY KEY AUTOINCREMENT,
-				name VARCHAR(100) NOT NULL,
+				name VARCHAR(120) NOT NULL,
 				email VARCHAR(255) NOT NULL COLLATE NOCASE UNIQUE,
 				password_hash VARCHAR(255) NOT NULL,
 				role VARCHAR(32) NOT NULL DEFAULT \'utilisateur\'
 					CHECK(role IN (\'utilisateur\', \'gestionnaire\', \'administrateur\')),
-				customer_id INTEGER UNIQUE REFERENCES customers(id) ON DELETE SET NULL,
+				customer_id INTEGER REFERENCES customers(id) ON DELETE SET NULL,
 				is_active INTEGER NOT NULL DEFAULT 1,
 				created_at DATETIME NOT NULL
 			)'

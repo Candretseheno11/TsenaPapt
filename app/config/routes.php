@@ -32,6 +32,7 @@ $router->group('', function (Router $router) {
 	$router->post('/users/new', [AuthController::class, 'createAccount']);
 
 	$router->get('/products', [ProductController::class, 'index']);
+	$router->get('/products/@id:[0-9]+', [ProductController::class, 'show']);
 	$router->get('/products/new', [ProductController::class, 'newForm']);
 	$router->post('/products/new', [ProductController::class, 'create']);
 

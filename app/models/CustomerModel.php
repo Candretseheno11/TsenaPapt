@@ -60,4 +60,17 @@ class CustomerModel extends Model
     {
         return self::db()->query('SELECT id, name FROM customers WHERE deleted_at IS NULL ORDER BY name COLLATE NOCASE')->fetchAll();
     }
+
+    public static function forUserAccount(int $userId): ?array
+    {
+        $st = self::db()->prepare(
+            'SELECT c.id, c.name
+             FROM customers c
+             JOIN users u ON u.customer_id = c.id
+             WHERE u.id = ? AND u.role = \'utilisateur\' AND u.is_active = 1
+               AND c.deleted_at IS NULL'
+        );
+        $st->execute([$userId]);
+        return $st->fetch() ?: null;
+    }
 }

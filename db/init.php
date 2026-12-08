@@ -7,7 +7,9 @@ declare(strict_types=1);
  *          php db/init.php --fresh    (supprime et recrée la base)
  */
 
-const DEMO_PASSWORD = 'Papeterie2026!';   // mot de passe DE DÉMO, valable uniquement en local
+const ADMIN_DEMO_PASSWORD = 'Admin#2026';
+const MANAGER_DEMO_PASSWORD = 'Gestion#2026';
+const CUSTOMER_DEMO_PASSWORD = 'Employe#2026';
 
 if (!extension_loaded('pdo_sqlite')) {
     fwrite(STDERR, "L'extension pdo_sqlite est absente : activez « extension=pdo_sqlite » dans php.ini.\n");
@@ -41,13 +43,23 @@ $pdo->exec('PRAGMA journal_mode = WAL');   // lectures et écriture simultanées
 $pdo->exec(file_get_contents(__DIR__ . '/schema.sql'));
 $pdo->exec(file_get_contents(__DIR__ . '/seed.sql'));
 
-$stmt = $pdo->prepare("UPDATE users SET password_hash = :hash WHERE password_hash = '__A_REMPLACER__'");
-$stmt->execute([':hash' => password_hash(DEMO_PASSWORD, PASSWORD_DEFAULT)]);
+$adminStmt = $pdo->prepare("UPDATE users SET password_hash = :hash WHERE password_hash = '__ADMIN_A_REMPLACER__'");
+$adminStmt->execute([':hash' => password_hash(ADMIN_DEMO_PASSWORD, PASSWORD_DEFAULT)]);
+$managerStmt = $pdo->prepare("UPDATE users SET password_hash = :hash WHERE password_hash = '__GESTIONNAIRE_A_REMPLACER__'");
+$managerStmt->execute([':hash' => password_hash(MANAGER_DEMO_PASSWORD, PASSWORD_DEFAULT)]);
+$customerStmt = $pdo->prepare("UPDATE users SET password_hash = :hash WHERE password_hash = '__CLIENT_A_REMPLACER__'");
+$customerStmt->execute([':hash' => password_hash(CUSTOMER_DEMO_PASSWORD, PASSWORD_DEFAULT)]);
 
 echo "Base créée : data/papeterie.sqlite\n\n";
-echo "Comptes de démonstration (mot de passe : " . DEMO_PASSWORD . ")\n";
+echo "Comptes de démonstration\n";
 foreach ($pdo->query('SELECT email, role FROM users ORDER BY id') as $user) {
-    printf("  %-32s %s\n", $user['email'], $user['role']);
+    $password = CUSTOMER_DEMO_PASSWORD;
+    if ($user['role'] === 'administrateur') {
+        $password = ADMIN_DEMO_PASSWORD;
+    } elseif ($user['role'] === 'gestionnaire') {
+        $password = MANAGER_DEMO_PASSWORD;
+    }
+    printf("  %-40s %-16s %s\n", $user['email'], $user['role'], $password);
 }
 foreach (['customers', 'products', 'orders', 'order_lines'] as $table) {
     printf("%-12s : %d lignes\n", $table, (int) $pdo->query("SELECT COUNT(*) FROM $table")->fetchColumn());

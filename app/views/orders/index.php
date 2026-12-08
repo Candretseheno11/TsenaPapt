@@ -1,25 +1,66 @@
-<h1>Commandes à valider</h1>
+<div class="page-head">
+  <h1>Toutes les commandes</h1>
+</div>
+
+<form method="get" action="/orders" class="filters">
+  <label for="order-status">Statut</label>
+  <select id="order-status" name="status">
+    <option value="">Tous les statuts</option>
+    <?php foreach ($statuses as $value => $label): ?>
+      <option value="<?= e($value) ?>" <?= $filters['status'] === $value ? 'selected' : '' ?>><?= e($label) ?></option>
+    <?php endforeach; ?>
+  </select>
+  <label for="order-sort">Date de création</label>
+  <select id="order-sort" name="sort">
+    <?php foreach ($sorts as $value => $label): ?>
+      <option value="<?= e($value) ?>" <?= $filters['sort'] === $value ? 'selected' : '' ?>><?= e($label) ?></option>
+    <?php endforeach; ?>
+  </select>
+  <button class="button button-dark button-small" type="submit">Filtrer</button>
+  <a class="text-link" href="/orders">Réinitialiser</a>
+</form>
+
 <?php if (!$orders): ?>
-  <p>Aucune commande en attente de validation.</p>
+  <div class="empty">
+    <p><?= $filters['status'] === '' ? 'Aucune commande enregistrée.' : 'Aucune commande ne correspond à ce statut.' ?></p>
+  </div>
 <?php else: ?>
-  <table>
-    <thead><tr><th>Référence</th><th>Client</th><th>Créée par</th><th>Date</th><th class="num">Total</th><th>Action</th></tr></thead>
-    <tbody>
-      <?php foreach ($orders as $order): ?>
+  <div class="table-wrap">
+    <table>
+      <thead>
         <tr>
-          <td><a href="/orders/<?= (int) $order['id'] ?>"><?= e($order['reference']) ?></a></td>
-          <td><?= e($order['customer_name']) ?></td>
-          <td><?= e($order['user_name']) ?></td>
-          <td><?= e($order['order_date']) ?></td>
-          <td class="num"><?= e(money($order['total_amount'])) ?></td>
-          <td>
-            <form method="post" action="/orders/<?= (int) $order['id'] ?>/approve">
-              <?= csrf_field() ?>
-              <button type="submit">Valider</button>
-            </form>
-          </td>
+          <th scope="col">Référence</th>
+          <th scope="col">Client</th>
+          <th scope="col">Créée par</th>
+          <th scope="col">Statut</th>
+          <th scope="col">Date</th>
+          <th scope="col" class="num">Total</th>
+          <th scope="col" class="actions">Actions</th>
         </tr>
-      <?php endforeach; ?>
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        <?php foreach ($orders as $order): ?>
+          <tr>
+            <td><a href="/orders/<?= (int) $order['id'] ?>"><?= e($order['reference']) ?></a></td>
+            <td><?= e($order['customer_name']) ?></td>
+            <td><?= e($order['user_name']) ?></td>
+            <td><span class="badge" data-status="<?= e($order['status']) ?>"><?= e(OrderModel::STATUSES[$order['status']] ?? $order['status']) ?></span></td>
+            <td><?= e($order['order_date']) ?></td>
+            <td class="num"><?= e(money($order['total_amount'])) ?></td>
+            <td class="actions">
+              <a class="button button-dark button-small" href="/orders/<?= (int) $order['id'] ?>">Détails</a>
+              <?php if ($order['status'] === 'en_attente'): ?>
+                <form class="inline-form" method="post" action="/orders/<?= (int) $order['id'] ?>/approve">
+                  <?= csrf_field() ?>
+                  <button class="button button-dark button-small" type="submit" aria-label="Valider la commande <?= e($order['reference']) ?>">Valider</button>
+                </form>
+              <?php else: ?>
+                —
+              <?php endif; ?>
+            </td>
+          </tr>
+        <?php endforeach; ?>
+      </tbody>
+    </table>
+  </div>
 <?php endif; ?>

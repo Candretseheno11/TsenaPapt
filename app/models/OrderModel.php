@@ -9,6 +9,11 @@ class OrderModel extends Model
         'annulee'    => 'Annulée',
     ];
 
+    public const SORTS = [
+        'date_desc' => 'Plus récente',
+        'date_asc'  => 'Plus ancienne',
+    ];
+
     /** Une commande avec client, employé et total (vue v_orders). */
     public static function find(int $id): ?array
     {
@@ -36,14 +41,73 @@ class OrderModel extends Model
         return $st->fetchAll();
     }
 
-    public static function pendingForApproval(): array
+    public static function forUser(int $userId, array $filters = []): array
     {
-        return self::db()->query(
-            "SELECT id, reference, customer_name, user_name, order_date, total_amount
+        $options = self::listOptions($filters);
+        $sql = 'SELECT id, reference, status, order_date, total_amount
              FROM v_orders
-             WHERE status = 'en_attente' AND deleted_at IS NULL
-             ORDER BY order_date, id"
-        )->fetchAll();
+             WHERE customer_id = (
+                 SELECT customer_id FROM users
+                 WHERE id = ? AND role = \'utilisateur\' AND is_active = 1
+             )
+               AND deleted_at IS NULL';
+        $args = [$userId];
+        if ($options['status'] !== '') {
+            $sql .= ' AND status = ?';
+            $args[] = $options['status'];
+        }
+        $sql .= ' ORDER BY ' . $options['orderBy'];
+
+        $st = self::db()->prepare($sql);
+        $st->execute($args);
+        return $st->fetchAll();
+    }
+
+    public static function findForUser(int $id, int $userId): ?array
+    {
+        $st = self::db()->prepare(
+            'SELECT v.*
+             FROM v_orders v
+             JOIN users u ON u.customer_id = v.customer_id
+             WHERE v.id = ? AND u.id = ? AND u.role = \'utilisateur\'
+               AND u.is_active = 1 AND v.deleted_at IS NULL'
+        );
+        $st->execute([$id, $userId]);
+        return $st->fetch() ?: null;
+    }
+
+    public static function allForStaff(array $filters = []): array
+    {
+        $options = self::listOptions($filters);
+        $sql = 'SELECT id, reference, status, customer_name, user_name, order_date, total_amount
+                FROM v_orders WHERE deleted_at IS NULL';
+        $args = [];
+        if ($options['status'] !== '') {
+            $sql .= ' AND status = ?';
+            $args[] = $options['status'];
+        }
+        $sql .= ' ORDER BY ' . $options['orderBy'];
+
+        $st = self::db()->prepare($sql);
+        $st->execute($args);
+        return $st->fetchAll();
+    }
+
+    private static function listOptions(array $filters): array
+    {
+        $status = $filters['status'] ?? '';
+        $sort = $filters['sort'] ?? 'date_desc';
+        if (!is_string($status) || ($status !== '' && !array_key_exists($status, self::STATUSES))) {
+            throw new \InvalidArgumentException('Invalid order status filter.');
+        }
+        if (!is_string($sort) || !array_key_exists($sort, self::SORTS)) {
+            throw new \InvalidArgumentException('Invalid order date sort.');
+        }
+
+        return [
+            'status' => $status,
+            'orderBy' => $sort === 'date_asc' ? 'order_date ASC, id ASC' : 'order_date DESC, id DESC',
+        ];
     }
 
     public static function approve(int $id): bool

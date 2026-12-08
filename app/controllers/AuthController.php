@@ -65,7 +65,7 @@ class AuthController
 			$this->rememberUser((int) $user['id']);
 		}
 		$this->setSessionUser($user);
-		$this->app->redirect($this->app->roleAccess()->homePath($user['role']));
+		$this->app->redirect('/products');
 	}
 
 	public function register(): void
@@ -82,6 +82,7 @@ class AuthController
 			[
 				'user' => $user,
 				'canChooseRole' => $user !== null && $user['role'] === 'administrateur',
+				'customers' => $this->auth->findCustomersWithoutUser(),
 			]
 		);
 	}
@@ -96,17 +97,32 @@ class AuthController
 			return;
 		}
 
-		$name = trim((string) ($_POST['name'] ?? ''));
-		$email = strtolower(trim((string) ($_POST['email'] ?? '')));
 		$password = (string) ($_POST['password'] ?? '');
 		$confirmation = (string) ($_POST['password_confirmation'] ?? '');
 		$actor = $this->currentUser();
 		$role = $actor !== null && $actor['role'] === 'administrateur'
 			? (string) ($_POST['role'] ?? 'utilisateur')
 			: 'utilisateur';
+		$customerId = null;
+		if ($role === 'utilisateur') {
+			$submittedCustomerId = filter_var($_POST['customer_id'] ?? null, FILTER_VALIDATE_INT);
+			$customer = $submittedCustomerId === false || $submittedCustomerId === null
+				? null
+				: $this->auth->findCustomerById((int) $submittedCustomerId);
+			if ($customer === null) {
+				$this->redirectWithMessage('/users/new', 'Choisissez une fiche client disponible.', 'error');
+				return;
+			}
+			$customerId = (int) $customer['id'];
+			$name = trim((string) $customer['name']);
+			$email = strtolower(trim((string) ($customer['email'] ?? $_POST['email'] ?? '')));
+		} else {
+			$name = trim((string) ($_POST['name'] ?? ''));
+			$email = strtolower(trim((string) ($_POST['email'] ?? '')));
+		}
 
-		if (mb_strlen($name) < 2 || mb_strlen($name) > 100) {
-			$this->redirectWithMessage('/users/new', 'Le nom doit contenir entre 2 et 100 caractères.', 'error');
+		if (mb_strlen($name) < 2 || mb_strlen($name) > 120) {
+			$this->redirectWithMessage('/users/new', 'Le nom doit contenir entre 2 et 120 caractères.', 'error');
 			return;
 		}
 		if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
@@ -131,7 +147,13 @@ class AuthController
 		}
 
 		try {
-			$this->auth->createUser($name, $email, password_hash($password, PASSWORD_DEFAULT), $role);
+			$this->auth->createUser(
+				$name,
+				$email,
+				password_hash($password, PASSWORD_DEFAULT),
+				$role,
+				$customerId
+			);
 		} catch (PDOException $exception) {
 			if ($exception->getCode() !== '23000') {
 				throw $exception;
@@ -243,44 +265,28 @@ class AuthController
 		$this->app->redirect($this->app->roleAccess()->homePath($user['role']));
 	}
 
-	public function roleDashboard(string $role): void
+	public function roleDashboard(): void
 	{
-		$user = $this->currentUser();
-		if ($user === null) {
+		if ($this->currentUser() === null) {
 			$this->app->redirect('/login');
 			return;
 		}
-		if ($user['role'] !== $role) {
-			$this->app->redirect($this->app->roleAccess()->homePath($user['role']));
-			return;
-		}
-
-		$titles = [
-			'utilisateur' => 'Espace utilisateur',
-			'gestionnaire' => 'Espace gestionnaire',
-			'administrateur' => 'Tableau de bord administrateur',
-		];
-		$this->render(
-			'dashboard',
-			$titles[$role],
-			'Vous êtes connecté à votre compte.',
-			['user' => $user]
-		);
+		$this->app->redirect('/products');
 	}
 
 	public function utilisateur(): void
 	{
-		$this->roleDashboard('utilisateur');
+		$this->roleDashboard();
 	}
 
 	public function gestionnaire(): void
 	{
-		$this->roleDashboard('gestionnaire');
+		$this->roleDashboard();
 	}
 
 	public function administrateur(): void
 	{
-		$this->roleDashboard('administrateur');
+		$this->roleDashboard();
 	}
 
 	public function logout(): void
@@ -442,7 +448,7 @@ class AuthController
 		}
 
 		$user = $this->currentUser();
-		$this->app->redirect($user === null ? '/login' : $this->app->roleAccess()->homePath($user['role']));
+		$this->app->redirect($user === null ? '/login' : '/products');
 		return true;
 	}
 
@@ -454,6 +460,7 @@ class AuthController
 			'name' => (string) $user['name'],
 			'email' => (string) $user['email'],
 			'role' => (string) $user['role'],
+			'customer_id' => isset($user['customer_id']) ? (int) $user['customer_id'] : null,
 		];
 	}
 

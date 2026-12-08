@@ -13,12 +13,12 @@ PRAGMA foreign_keys = ON;
 -- ---------------------------------------------------------------------
 CREATE TABLE users (
   id               INTEGER PRIMARY KEY AUTOINCREMENT,
-  name             TEXT    NOT NULL CHECK (length(trim(name)) BETWEEN 2 AND 100),
+  name             TEXT    NOT NULL CHECK (length(trim(name)) BETWEEN 2 AND 120),
   email            TEXT    NOT NULL UNIQUE COLLATE NOCASE CHECK (email LIKE '_%@_%._%'),
   password_hash    TEXT    NOT NULL,              -- password_hash() PHP, jamais de mot de passe en clair
   role             TEXT    NOT NULL DEFAULT 'utilisateur'
                    CHECK (role IN ('utilisateur','gestionnaire','administrateur')),
-  customer_id      INTEGER UNIQUE REFERENCES customers(id) ON DELETE SET NULL,
+  customer_id      INTEGER REFERENCES customers(id) ON DELETE SET NULL, -- fiche client du compte utilisateur
   is_active        INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0,1)),
   failed_attempts  INTEGER NOT NULL DEFAULT 0 CHECK (failed_attempts >= 0),
   locked_until     TEXT,                          -- verrouillage temporaire après trop d'échecs
@@ -138,7 +138,8 @@ CREATE INDEX ix_products_name         ON products(name);
 CREATE INDEX ix_products_deleted      ON products(deleted_at);
 CREATE INDEX ix_orders_customer       ON orders(customer_id);
 CREATE INDEX ix_orders_user           ON orders(user_id);
-CREATE INDEX ix_users_customer       ON users(customer_id);
+CREATE UNIQUE INDEX ux_users_customer_account
+  ON users(customer_id) WHERE customer_id IS NOT NULL;
 CREATE INDEX ix_orders_status         ON orders(status);
 CREATE INDEX ix_orders_date           ON orders(order_date);
 CREATE INDEX ix_order_lines_order     ON order_lines(order_id);

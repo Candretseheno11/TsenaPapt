@@ -71,14 +71,6 @@ $escape = static function ($value): string {
 					<?php } elseif ($page === 'register') { ?>
 						<form method="post" action="/users/new">
 							<input type="hidden" name="_csrf" value="<?= $escape($csrfToken) ?>">
-							<label for="name">Nom complet</label>
-							<input id="name" name="name" type="text" autocomplete="name" placeholder="Votre nom" maxlength="100" required>
-							<label for="email">Adresse e-mail</label>
-							<input id="email" name="email" type="email" autocomplete="email" placeholder="vous@exemple.com" required>
-							<label for="password">Mot de passe</label>
-							<input id="password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
-							<label for="password-confirmation">Confirmer le mot de passe</label>
-							<input id="password-confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
 							<?php if (!empty($canChooseRole)) { ?>
 								<label for="role">Rôle</label>
 								<select id="role" name="role" required>
@@ -86,10 +78,32 @@ $escape = static function ($value): string {
 									<option value="gestionnaire">Gestionnaire</option>
 									<option value="administrateur">Administrateur</option>
 								</select>
+								<label for="name">Nom complet (pour les rôles gestionnaire et administrateur)</label>
+								<input id="name" name="name" type="text" autocomplete="name" placeholder="Nom du compte" maxlength="120">
 							<?php } ?>
-							<button class="primary-button" type="submit">Créer mon compte <span aria-hidden="true">→</span></button>
+							<label for="customer-id">Fiche client <?= empty($canChooseRole) ? '*' : '(requise pour le rôle utilisateur)' ?></label>
+							<select id="customer-id" name="customer_id" <?= empty($canChooseRole) ? 'required' : '' ?>>
+								<option value="">Choisir un client</option>
+								<?php foreach ($customers as $customer) { ?>
+									<option value="<?= (int) $customer['id'] ?>">
+										<?= $escape($customer['name']) ?><?= empty($customer['email']) ? ' — sans e-mail' : ' — ' . $escape($customer['email']) ?>
+									</option>
+								<?php } ?>
+							</select>
+							<?php if (empty($canChooseRole)) { ?>
+								<p class="form-subtitle">L’adresse de la fiche sera utilisée pour la connexion. S’il n’y en a pas, indiquez-en une ci-dessous.</p>
+							<?php } else { ?>
+								<p class="form-subtitle">Pour un compte utilisateur, le nom et l’adresse proviennent de la fiche client. L’adresse ci-dessous sert uniquement si la fiche n’en a pas.</p>
+							<?php } ?>
+							<label for="email"><?= empty($canChooseRole) ? 'E-mail de connexion si la fiche n’en a pas' : 'E-mail de connexion (ou adresse de la fiche sans e-mail)' ?></label>
+							<input id="email" name="email" type="email" autocomplete="email" placeholder="vous@exemple.com">
+							<label for="password">Mot de passe</label>
+							<input id="password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+							<label for="password-confirmation">Confirmer le mot de passe</label>
+							<input id="password-confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+							<button class="primary-button" type="submit">Créer le compte <span aria-hidden="true">→</span></button>
 						</form>
-						<p class="form-switch"><a href="<?= $escape($user['role'] === 'administrateur' ? '/admin' : '/gestionnaire') ?>">Retour à mon espace</a></p>
+						<p class="form-switch"><a href="/products">Retour aux produits</a></p>
 					<?php } elseif ($page === 'forgot-password') { ?>
 						<form method="post" action="/forgot-password">
 							<input type="hidden" name="_csrf" value="<?= $escape($csrfToken) ?>">
@@ -126,9 +140,12 @@ $escape = static function ($value): string {
 							<?php if (in_array($user['role'], ['utilisateur', 'gestionnaire', 'administrateur'], true)) { ?>
 								<a href="/orders/new">Créer une commande</a>
 							<?php } ?>
+							<?php if ($user['role'] === 'utilisateur') { ?>
+								<a href="/orders">Mes commandes</a>
+							<?php } ?>
 							<?php if (in_array($user['role'], ['gestionnaire', 'administrateur'], true)) { ?>
 								<a href="/products/new">Ajouter un produit</a>
-								<a href="/orders">Valider les commandes</a>
+								<a href="/orders">Toutes les commandes</a>
 								<a href="/users/new">Créer un compte utilisateur</a>
 							<?php } ?>
 							<?php if ($user['role'] === 'administrateur') { ?>

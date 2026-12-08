@@ -10,6 +10,9 @@ $manager = in_array($role, ['gestionnaire', 'administrateur'], true);
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= e($title ?? '') ?> · Papeterie</title>
+
+  <link rel="stylesheet" href="/assets/landing.css">
+<link rel="stylesheet" href="/assets/app.css">
   <style>
     body{font:16px/1.5 system-ui,sans-serif;margin:0;color:#1b1f2a}
     header{background:#232f6b;padding:.6rem 1rem} nav a{color:#fff;margin-right:1rem}
@@ -31,9 +34,12 @@ $manager = in_array($role, ['gestionnaire', 'administrateur'], true);
   <nav aria-label="Menu principal">
     <?php if ($u): ?>
       <?php if ($role === 'administrateur'): ?><a href="/customers/new">Nouveau client</a><?php endif; ?>
-      <?php if (in_array($role, ['gestionnaire', 'administrateur'], true)): ?><a href="/orders">Commandes à valider</a><?php endif; ?>
+      <?php if (in_array($role, ['gestionnaire', 'administrateur'], true)): ?><a href="/orders">Toutes les commandes</a><?php endif; ?>
+      <?php if ($role === 'utilisateur'): ?><a href="/orders">Mes commandes</a><?php endif; ?>
       <a href="/products">Produits</a>
-      <?php if ($manager): ?><a href="<?= $role === 'administrateur' ? '/admin' : '/gestionnaire' ?>">Mon espace</a><?php else: ?><a href="/utilisateur">Mon espace</a><?php endif; ?>
+      <?php if (in_array($role, ['utilisateur', 'gestionnaire', 'administrateur'], true)): ?>
+        <a class="button button-primary button-small" href="/orders/new">Nouvelle commande</a>
+      <?php endif; ?>
       <?php if ($manager): ?><a href="/users/new">Créer un compte</a><?php endif; ?>
       <form method="post" action="/logout" style="display:inline">
         <input type="hidden" name="_csrf" value="<?= e($_SESSION['_csrf'] ?? '') ?>">
