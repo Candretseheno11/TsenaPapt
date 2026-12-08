@@ -8,7 +8,7 @@ $escape = static function ($value): string {
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<meta name="theme-color" content="#f5f7fb">
+	<meta name="theme-color" content="#f7f5ef">
 	<title><?= $escape($title) ?> · TsenaPapt</title>
 	<link rel="stylesheet" href="/assets/auth.css">
 </head>
