@@ -192,6 +192,19 @@ a:hover {
 	padding: 26px 0;
 }
 
+.back-landing {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 24px;
+	font-size: 13px;
+}
+
+.back-landing span {
+	font-size: 20px;
+	line-height: 1;
+}
+
 .form-eyebrow {
 	margin-bottom: 12px;
 	color: var(--green);

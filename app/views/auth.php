@@ -39,6 +39,12 @@ $escape = static function ($value): string {
 					<span>TsenaPapt</span>
 				</div>
 				<div class="form-content">
+					<?php if ($page === 'login') { ?>
+						<a class="back-landing" href="/" aria-label="Retour à la page d'accueil">
+							<span aria-hidden="true">←</span>
+							Retour à l’accueil
+						</a>
+					<?php } ?>
 					<p class="eyebrow form-eyebrow"><?= $page === 'dashboard' ? 'ESPACE PERSONNEL' : 'TSENAPAPT' ?></p>
 					<h2><?= $escape($title) ?></h2>
 					<p class="form-subtitle"><?= $escape($subtitle) ?></p>

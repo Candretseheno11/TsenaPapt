@@ -20,7 +20,7 @@ require_once __DIR__ . '/../controllers/OrderController.php';
 require_once __DIR__ . '/../controllers/ProductController.php';
 
 $router->group('', function (Router $router) {
-	$router->get('/', [AuthController::class, 'home']);
+	$router->get('/', [AuthController::class, 'landing']);
 	$router->get('/login', [AuthController::class, 'login']);
 	$router->post('/login', [AuthController::class, 'authenticate']);
 	$router->post('/logout', [AuthController::class, 'logout']);

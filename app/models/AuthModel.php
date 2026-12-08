@@ -25,6 +25,7 @@ class AuthModel
 				password_hash VARCHAR(255) NOT NULL,
 				role VARCHAR(32) NOT NULL DEFAULT \'utilisateur\'
 					CHECK(role IN (\'utilisateur\', \'gestionnaire\', \'administrateur\')),
+				customer_id INTEGER UNIQUE REFERENCES customers(id) ON DELETE SET NULL,
 				is_active INTEGER NOT NULL DEFAULT 1,
 				created_at DATETIME NOT NULL
 			)'
@@ -53,6 +54,20 @@ class AuthModel
 		if ($hasActive === false) {
 			$this->db->exec('ALTER TABLE users ADD COLUMN is_active INTEGER NOT NULL DEFAULT 1');
 		}
+		$hasCustomer = false;
+		foreach ($userColumns as $column) {
+			if ($column['name'] === 'customer_id') {
+				$hasCustomer = true;
+				break;
+			}
+		}
+		if ($hasCustomer === false) {
+			$this->db->exec('ALTER TABLE users ADD COLUMN customer_id INTEGER REFERENCES customers(id) ON DELETE SET NULL');
+		}
+		$this->db->exec(
+			'CREATE UNIQUE INDEX IF NOT EXISTS ux_users_customer_account '
+			. 'ON users (customer_id) WHERE customer_id IS NOT NULL'
+		);
 
 		$this->db->exec(
 			'CREATE TABLE IF NOT EXISTS password_resets (
@@ -76,7 +91,7 @@ class AuthModel
 	public function findUserByEmail(string $email): ?array
 	{
 		$statement = $this->db->runQuery(
-			'SELECT id, name, email, password_hash, role FROM users WHERE email = ? AND is_active = 1',
+			'SELECT id, name, email, password_hash, role, customer_id FROM users WHERE email = ? AND is_active = 1',
 			[$email]
 		);
 		$user = $statement->fetch(PDO::FETCH_ASSOC);
@@ -87,7 +102,7 @@ class AuthModel
 	public function findUserById(int $id): ?array
 	{
 		$statement = $this->db->runQuery(
-			'SELECT id, name, email, role FROM users WHERE id = ? AND is_active = 1',
+			'SELECT id, name, email, role, customer_id FROM users WHERE id = ? AND is_active = 1',
 			[$id]
 		);
 		$user = $statement->fetch(PDO::FETCH_ASSOC);
@@ -95,14 +110,47 @@ class AuthModel
 		return \is_array($user) ? $user : null;
 	}
 
-	public function createUser(string $name, string $email, string $passwordHash, string $role = 'utilisateur'): int
+	public function createUser(
+		string $name,
+		string $email,
+		string $passwordHash,
+		string $role = 'utilisateur',
+		?int $customerId = null
+	): int
 	{
 		$this->db->runQuery(
-			'INSERT INTO users (name, email, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?)',
-			[$name, $email, $passwordHash, $role, gmdate('Y-m-d H:i:s')]
+			'INSERT INTO users (name, email, password_hash, role, customer_id, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+			[$name, $email, $passwordHash, $role, $customerId, gmdate('Y-m-d H:i:s')]
 		);
 
 		return (int) $this->db->lastInsertId();
+	}
+
+	public function findCustomersWithoutUser(): array
+	{
+		$statement = $this->db->runQuery(
+			'SELECT c.id, c.name, c.email
+			 FROM customers c
+			 LEFT JOIN users u ON u.customer_id = c.id
+			 WHERE c.deleted_at IS NULL AND u.id IS NULL
+			 ORDER BY c.name COLLATE NOCASE'
+		);
+
+		return $statement->fetchAll(PDO::FETCH_ASSOC);
+	}
+
+	public function findCustomerById(int $id): ?array
+	{
+		$statement = $this->db->runQuery(
+			'SELECT c.id, c.name, c.email
+			 FROM customers c
+			 LEFT JOIN users u ON u.customer_id = c.id
+			 WHERE c.id = ? AND c.deleted_at IS NULL AND u.id IS NULL',
+			[$id]
+		);
+		$customer = $statement->fetch(PDO::FETCH_ASSOC);
+
+		return \is_array($customer) ? $customer : null;
 	}
 
 	public function updatePassword(string $tokenHash, string $passwordHash): bool
