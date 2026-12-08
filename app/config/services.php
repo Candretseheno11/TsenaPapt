@@ -77,18 +77,29 @@ if (Debugger::$showBar === true && php_sapi_name() !== 'cli') {
 /**********************************************
  *           Database Service Setup           *
  **********************************************/
-// Uncomment and configure the following for your database:
-
-// MySQL Example:
-// $dsn = 'mysql:host=' . $config['database']['host'] . ';dbname=' . $config['database']['dbname'] . ';charset=utf8mb4';
-
-// SQLite Example:
-// $dsn = 'sqlite:' . $config['database']['file_path'];
-
-// Register Flight::db() service
-// In development, use PdoQueryCapture to log queries; in production, use PdoWrapper for performance.
-// $pdoClass = Debugger::$showBar === true ? PdoQueryCapture::class : PdoWrapper::class;
-// $app->register('db', $pdoClass, [ $dsn, $config['database']['user'] ?? null, $config['database']['password'] ?? null ]);
+// The authentication feature uses the SQLite database configured in config.php.
+$database = $config['database'] ?? [];
+if (empty($database['file_path']) === true) {
+	throw new RuntimeException('Configure database.file_path in app/config/config.php.');
+}
+$dsn = 'sqlite:' . $database['file_path'];
+$app->register('db', PdoWrapper::class, [
+	$dsn,
+	null,
+	null,
+	[ \PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION ],
+]);
+$appUrl = rtrim((string) (getenv('APP_URL') ?: ($config['app_url'] ?? 'http://localhost:8000')), '/');
+$urlScheme = parse_url($appUrl, PHP_URL_SCHEME);
+if (filter_var($appUrl, FILTER_VALIDATE_URL) === false || !in_array($urlScheme, ['http', 'https'], true)) {
+	throw new RuntimeException('Configure app_url as a valid HTTP or HTTPS URL.');
+}
+$mailFrom = (string) (getenv('MAIL_FROM') ?: ($config['mail_from'] ?? 'noreply@example.com'));
+if (filter_var($mailFrom, FILTER_VALIDATE_EMAIL) === false) {
+	throw new RuntimeException('Configure mail_from as a valid e-mail address.');
+}
+$app->set('app_url', $appUrl);
+$app->set('mail_from', $mailFrom);
 
 /**********************************************
  *         Third-Party Integrations           *

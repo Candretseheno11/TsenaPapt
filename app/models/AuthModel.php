@@ -1,0 +1,169 @@
+<?php
+
+namespace app\models;
+
+use flight\database\PdoWrapper;
+use PDO;
+
+class AuthModel
+{
+	protected PdoWrapper $db;
+
+	public function __construct(PdoWrapper $db)
+	{
+		$this->db = $db;
+		$this->createTables();
+	}
+
+	protected function createTables(): void
+	{
+		$this->db->exec(
+			'CREATE TABLE IF NOT EXISTS users (
+				id INTEGER PRIMARY KEY AUTOINCREMENT,
+				name VARCHAR(100) NOT NULL,
+				email VARCHAR(255) NOT NULL COLLATE NOCASE UNIQUE,
+				password_hash VARCHAR(255) NOT NULL,
+				role VARCHAR(32) NOT NULL DEFAULT \'employee\'
+					CHECK(role IN (\'employee\', \'manager\', \'administrator\')),
+				created_at DATETIME NOT NULL
+			)'
+		);
+		$userColumns = $this->db->query('PRAGMA table_info(users)')->fetchAll(PDO::FETCH_ASSOC);
+		$hasRole = false;
+		foreach ($userColumns as $column) {
+			if ($column['name'] === 'role') {
+				$hasRole = true;
+				break;
+			}
+		}
+		if ($hasRole === false) {
+			$this->db->exec(
+				"ALTER TABLE users ADD COLUMN role VARCHAR(32) NOT NULL DEFAULT 'employee' "
+				. "CHECK(role IN ('employee', 'manager', 'administrator'))"
+			);
+		}
+
+		$this->db->exec(
+			'CREATE TABLE IF NOT EXISTS password_resets (
+				email VARCHAR(255) PRIMARY KEY COLLATE NOCASE,
+				token_hash VARCHAR(64) NOT NULL,
+				expires_at INTEGER NOT NULL
+			)'
+		);
+		$this->db->exec('CREATE INDEX IF NOT EXISTS password_resets_token_idx ON password_resets (token_hash)');
+		$this->db->exec(
+			'CREATE TABLE IF NOT EXISTS remember_tokens (
+				selector VARCHAR(32) PRIMARY KEY,
+				user_id INTEGER NOT NULL,
+				token_hash VARCHAR(64) NOT NULL,
+				expires_at INTEGER NOT NULL
+			)'
+		);
+		$this->db->exec('CREATE INDEX IF NOT EXISTS remember_tokens_user_idx ON remember_tokens (user_id)');
+	}
+
+	public function findUserByEmail(string $email): ?array
+	{
+		$statement = $this->db->runQuery(
+			'SELECT id, name, email, password_hash, role FROM users WHERE email = ?',
+			[$email]
+		);
+		$user = $statement->fetch(PDO::FETCH_ASSOC);
+
+		return \is_array($user) ? $user : null;
+	}
+
+	public function findUserById(int $id): ?array
+	{
+		$statement = $this->db->runQuery(
+			'SELECT id, name, email, role FROM users WHERE id = ?',
+			[$id]
+		);
+		$user = $statement->fetch(PDO::FETCH_ASSOC);
+
+		return \is_array($user) ? $user : null;
+	}
+
+	public function createUser(string $name, string $email, string $passwordHash): int
+	{
+		$this->db->runQuery(
+			'INSERT INTO users (name, email, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?)',
+			[$name, $email, $passwordHash, 'employee', gmdate('Y-m-d H:i:s')]
+		);
+
+		return (int) $this->db->lastInsertId();
+	}
+
+	public function updatePassword(string $tokenHash, string $passwordHash): bool
+	{
+		$this->db->beginTransaction();
+
+		$statement = $this->db->runQuery(
+			'SELECT email FROM password_resets WHERE token_hash = ? AND expires_at > ?',
+			[$tokenHash, time()]
+		);
+		$reset = $statement->fetch(PDO::FETCH_ASSOC);
+
+		if (!\is_array($reset)) {
+			$this->db->rollBack();
+			return false;
+		}
+
+		$this->db->runQuery(
+			'UPDATE users SET password_hash = ? WHERE email = ?',
+			[$passwordHash, $reset['email']]
+		);
+		$this->db->runQuery(
+			'DELETE FROM remember_tokens WHERE user_id = (SELECT id FROM users WHERE email = ?)',
+			[$reset['email']]
+		);
+		$this->db->runQuery('DELETE FROM password_resets WHERE email = ?', [$reset['email']]);
+		$this->db->commit();
+
+		return true;
+	}
+
+	public function savePasswordReset(string $email, string $tokenHash, int $expiresAt): void
+	{
+		$this->db->runQuery('DELETE FROM password_resets WHERE email = ?', [$email]);
+		$this->db->runQuery(
+			'INSERT INTO password_resets (email, token_hash, expires_at) VALUES (?, ?, ?)',
+			[$email, $tokenHash, $expiresAt]
+		);
+	}
+
+	public function hasValidPasswordReset(string $tokenHash): bool
+	{
+		$statement = $this->db->runQuery(
+			'SELECT 1 FROM password_resets WHERE token_hash = ? AND expires_at > ?',
+			[$tokenHash, time()]
+		);
+
+		return $statement->fetchColumn() !== false;
+	}
+
+	public function saveRememberToken(int $userId, string $selector, string $tokenHash, int $expiresAt): void
+	{
+		$this->db->runQuery('DELETE FROM remember_tokens WHERE expires_at <= ?', [time()]);
+		$this->db->runQuery(
+			'INSERT INTO remember_tokens (selector, user_id, token_hash, expires_at) VALUES (?, ?, ?, ?)',
+			[$selector, $userId, $tokenHash, $expiresAt]
+		);
+	}
+
+	public function findRememberToken(string $selector): ?array
+	{
+		$statement = $this->db->runQuery(
+			'SELECT user_id, token_hash FROM remember_tokens WHERE selector = ? AND expires_at > ?',
+			[$selector, time()]
+		);
+		$token = $statement->fetch(PDO::FETCH_ASSOC);
+
+		return \is_array($token) ? $token : null;
+	}
+
+	public function deleteRememberToken(string $selector): void
+	{
+		$this->db->runQuery('DELETE FROM remember_tokens WHERE selector = ?', [$selector]);
+	}
+}
