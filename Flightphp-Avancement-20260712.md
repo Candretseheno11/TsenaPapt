@@ -11,9 +11,9 @@
 | ETU 1 (numéro étudiant du membre 1) | ETU004151 |
 | Membre 2 (nom, prénom) | Raptors3712 |
 | ETU 2 (numéro étudiant du membre 2) | ETU004331 |
-| Contexte choisi (gargote, papeterie, autre) | taxi-brousse |
-| Nom du projet | MiTax |
-| Adresse du dépôt Git | https://github.com/Candretseheno11/flight_binome.git |
+| Contexte choisi (gargote, papeterie, autre) | Papeterie |
+| Nom du projet | TsenaPapt |
+| Adresse du dépôt Git | https://github.com/Candretseheno11/TsenaPapt.git |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -26,8 +26,8 @@
 | 1 | Organisation du binôme | Terminé | 07-12-2026 |
 | 2 | Environnement installé | Terminé | 07-12-2026  |
 | 3 | Premier « Hello » avec Flight | Terminé | 07-12-2026  |
-| 4 | Cahier des charges lu et note de recherche commencée | À faire | … |
-| 5 | Modèle de données et base SQLite | À faire | … |
+| 4 | Cahier des charges lu et note de recherche commencée | En cours | … |
+| 5 | Modèle de données et base SQLite | Terminé | 07-12-2026 |
 | 6 | Première entité de bout en bout (clients) | À faire | … |
 | 7 | Authentification et rôles | À faire | en cours |
 | 8 | Maquettes et retours visuels | À faire |  |
