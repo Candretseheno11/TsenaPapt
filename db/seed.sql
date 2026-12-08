@@ -129,3 +129,15 @@ INSERT INTO audit_logs (user_id, action, entity, entity_id, details, ip, created
  (4, 'CREATE', 'order',    19,   '{"reference":"CMD-2026-0019"}',       '127.0.0.1', '2026-12-01 14:20:40'),
  (2, 'DELETE', 'order',    19,   '{"motif":"saisie en double"}',        '127.0.0.1', '2026-12-03 10:15:00'),
  (2, 'DELETE', 'customer', 15,   '{"name":"Boutique Akory (fermée)"}',  '127.0.0.1', '2026-11-20 08:30:00');
+
+
+UPDATE users SET password_hash = '$2y$10$dpQGhwM8wWtqh8ROaeCQBeA.pKIrxd/JWl70DYNhQ0yjPv3JFcLh.' WHERE email = 'admin@papeterie.test';
+UPDATE users SET password_hash = '$2y$10$fTJUD8rayUZi8.Q53rAiheBIxNA3QJdLHn6HB7CPdd36OWC1y8Qye' WHERE email = 'gestionnaire@papeterie.test';
+UPDATE users SET password_hash = '$2y$10$4dgfIzCw3M9DXtWyEJofM.JyUUI.wFusEzA7z6Oj6j3cXhCxZBU9K' WHERE email = 'employe1@papeterie.test';
+UPDATE users SET password_hash = '$2y$10$I1L86bf1JYbEV4MGu8RVHepfYwFeyar0Zt35Payn2xJPgAqiHBSNe' WHERE email = 'employe2@papeterie.test';
+
+
+-- admin@papeterie.test	Admin#2026
+-- gestionnaire@papeterie.test	Gestion#2026
+-- employe1@papeterie.test	Employe#2026
+-- employe2@papeterie.test	Employe#2026

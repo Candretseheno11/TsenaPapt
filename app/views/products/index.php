@@ -1,0 +1,46 @@
+<h1>Produits</h1>
+<?php if (current_user()['role'] !== 'utilisateur'): ?>
+  <p><a href="/products/new">+ Ajouter un produit</a></p>
+<?php endif; ?>
+
+<form class="filters" method="get" action="/products">
+  <label>Recherche
+    <input name="q" value="<?= e($filters['q']) ?>" placeholder="Nom ou référence">
+  </label>
+  <label>Catégorie
+    <select name="category_id">
+      <option value="">Toutes</option>
+      <?php foreach ($categories as $category): ?>
+        <option value="<?= (int) $category['id'] ?>" <?= (string) $category['id'] === $filters['category_id'] ? 'selected' : '' ?>>
+          <?= e($category['name']) ?>
+        </option>
+      <?php endforeach; ?>
+    </select>
+  </label>
+  <label>Stock
+    <select name="stock">
+      <option value="">Tous</option>
+      <option value="low" <?= $filters['stock'] === 'low' ? 'selected' : '' ?>>Sous le seuil</option>
+    </select>
+  </label>
+  <button type="submit">Filtrer</button>
+</form>
+
+<?php if (!$products): ?>
+  <p>Aucun produit ne correspond à ces filtres.</p>
+<?php else: ?>
+  <table>
+    <thead><tr><th>Référence</th><th>Produit</th><th>Catégorie</th><th class="num">Prix</th><th class="num">Stock</th></tr></thead>
+    <tbody>
+      <?php foreach ($products as $product): ?>
+        <tr>
+          <td><?= e($product['sku']) ?></td>
+          <td><?= e($product['name']) ?></td>
+          <td><?= e($product['category_name']) ?></td>
+          <td class="num"><?= e(money($product['unit_price'])) ?></td>
+          <td class="num"><?= (int) $product['stock_qty'] ?></td>
+        </tr>
+      <?php endforeach; ?>
+    </tbody>
+  </table>
+<?php endif; ?>

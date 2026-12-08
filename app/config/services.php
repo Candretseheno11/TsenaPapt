@@ -4,6 +4,7 @@ use flight\Engine;
 use flight\database\PdoWrapper;
 use flight\debug\database\PdoQueryCapture;
 use flight\debug\tracy\TracyExtensionLoader;
+use app\services\RoleAccessService;
 use Tracy\Debugger;
 
 /*********************************************
@@ -89,6 +90,18 @@ $app->register('db', PdoWrapper::class, [
 	null,
 	[ \PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION ],
 ]);
+$app->register('roleAccess', RoleAccessService::class, [$app]);
+if (session_status() !== PHP_SESSION_ACTIVE) {
+	$isHttps = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+	session_set_cookie_params([
+		'lifetime' => 0,
+		'path' => '/',
+		'secure' => $isHttps,
+		'httponly' => true,
+		'samesite' => 'Lax',
+	]);
+	session_start();
+}
 $appUrl = rtrim((string) (getenv('APP_URL') ?: ($config['app_url'] ?? 'http://localhost:8000')), '/');
 $urlScheme = parse_url($appUrl, PHP_URL_SCHEME);
 if (filter_var($appUrl, FILTER_VALIDATE_URL) === false || !in_array($urlScheme, ['http', 'https'], true)) {

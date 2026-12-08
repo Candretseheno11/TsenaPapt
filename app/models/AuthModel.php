@@ -23,8 +23,9 @@ class AuthModel
 				name VARCHAR(100) NOT NULL,
 				email VARCHAR(255) NOT NULL COLLATE NOCASE UNIQUE,
 				password_hash VARCHAR(255) NOT NULL,
-				role VARCHAR(32) NOT NULL DEFAULT \'employee\'
-					CHECK(role IN (\'employee\', \'manager\', \'administrator\')),
+				role VARCHAR(32) NOT NULL DEFAULT \'utilisateur\'
+					CHECK(role IN (\'utilisateur\', \'gestionnaire\', \'administrateur\')),
+				is_active INTEGER NOT NULL DEFAULT 1,
 				created_at DATETIME NOT NULL
 			)'
 		);
@@ -38,9 +39,19 @@ class AuthModel
 		}
 		if ($hasRole === false) {
 			$this->db->exec(
-				"ALTER TABLE users ADD COLUMN role VARCHAR(32) NOT NULL DEFAULT 'employee' "
-				. "CHECK(role IN ('employee', 'manager', 'administrator'))"
+				"ALTER TABLE users ADD COLUMN role VARCHAR(32) NOT NULL DEFAULT 'utilisateur' "
+				. "CHECK(role IN ('utilisateur', 'gestionnaire', 'administrateur'))"
 			);
+		}
+		$hasActive = false;
+		foreach ($userColumns as $column) {
+			if ($column['name'] === 'is_active') {
+				$hasActive = true;
+				break;
+			}
+		}
+		if ($hasActive === false) {
+			$this->db->exec('ALTER TABLE users ADD COLUMN is_active INTEGER NOT NULL DEFAULT 1');
 		}
 
 		$this->db->exec(
@@ -65,7 +76,7 @@ class AuthModel
 	public function findUserByEmail(string $email): ?array
 	{
 		$statement = $this->db->runQuery(
-			'SELECT id, name, email, password_hash, role FROM users WHERE email = ?',
+			'SELECT id, name, email, password_hash, role FROM users WHERE email = ? AND is_active = 1',
 			[$email]
 		);
 		$user = $statement->fetch(PDO::FETCH_ASSOC);
@@ -76,7 +87,7 @@ class AuthModel
 	public function findUserById(int $id): ?array
 	{
 		$statement = $this->db->runQuery(
-			'SELECT id, name, email, role FROM users WHERE id = ?',
+			'SELECT id, name, email, role FROM users WHERE id = ? AND is_active = 1',
 			[$id]
 		);
 		$user = $statement->fetch(PDO::FETCH_ASSOC);
@@ -84,11 +95,11 @@ class AuthModel
 		return \is_array($user) ? $user : null;
 	}
 
-	public function createUser(string $name, string $email, string $passwordHash): int
+	public function createUser(string $name, string $email, string $passwordHash, string $role = 'utilisateur'): int
 	{
 		$this->db->runQuery(
 			'INSERT INTO users (name, email, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?)',
-			[$name, $email, $passwordHash, 'employee', gmdate('Y-m-d H:i:s')]
+			[$name, $email, $passwordHash, $role, gmdate('Y-m-d H:i:s')]
 		);
 
 		return (int) $this->db->lastInsertId();

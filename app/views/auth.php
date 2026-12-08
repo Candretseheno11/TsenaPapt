@@ -54,10 +54,7 @@ $escape = static function ($value): string {
 							<input type="hidden" name="_csrf" value="<?= $escape($csrfToken) ?>">
 							<label for="email">Adresse e-mail</label>
 							<input id="email" name="email" type="email" autocomplete="email" placeholder="vous@exemple.com" required>
-							<div class="label-row">
-								<label for="password">Mot de passe</label>
-								<a href="/forgot-password">Mot de passe oublié ?</a>
-							</div>
+							<label for="password">Mot de passe</label>
 							<input id="password" name="password" type="password" autocomplete="current-password" placeholder="Votre mot de passe" required>
 							<label class="remember-row" for="remember">
 								<input id="remember" class="remember-input" name="remember" type="checkbox" value="1">
@@ -65,9 +62,8 @@ $escape = static function ($value): string {
 							</label>
 							<button class="primary-button" type="submit">Se connecter <span aria-hidden="true">→</span></button>
 						</form>
-						<p class="form-switch">Vous n'avez pas encore de compte ? <a href="/register">Créer un compte</a></p>
 					<?php } elseif ($page === 'register') { ?>
-						<form method="post" action="/register">
+						<form method="post" action="/users/new">
 							<input type="hidden" name="_csrf" value="<?= $escape($csrfToken) ?>">
 							<label for="name">Nom complet</label>
 							<input id="name" name="name" type="text" autocomplete="name" placeholder="Votre nom" maxlength="100" required>
@@ -77,9 +73,17 @@ $escape = static function ($value): string {
 							<input id="password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
 							<label for="password-confirmation">Confirmer le mot de passe</label>
 							<input id="password-confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+							<?php if (!empty($canChooseRole)) { ?>
+								<label for="role">Rôle</label>
+								<select id="role" name="role" required>
+									<option value="utilisateur">Utilisateur</option>
+									<option value="gestionnaire">Gestionnaire</option>
+									<option value="administrateur">Administrateur</option>
+								</select>
+							<?php } ?>
 							<button class="primary-button" type="submit">Créer mon compte <span aria-hidden="true">→</span></button>
 						</form>
-						<p class="form-switch">Déjà inscrit ? <a href="/login">Se connecter</a></p>
+						<p class="form-switch"><a href="<?= $escape($user['role'] === 'administrateur' ? '/admin' : '/gestionnaire') ?>">Retour à mon espace</a></p>
 					<?php } elseif ($page === 'forgot-password') { ?>
 						<form method="post" action="/forgot-password">
 							<input type="hidden" name="_csrf" value="<?= $escape($csrfToken) ?>">
@@ -105,12 +109,26 @@ $escape = static function ($value): string {
 								<strong><?= $escape($user['name']) ?></strong>
 								<span><?= $escape($user['email']) ?></span>
 								<span class="role-badge"><?= $escape([
-									'employee' => 'Employé',
-									'manager' => 'Gestionnaire',
-									'administrator' => 'Administrateur',
+									'utilisateur' => 'Utilisateur',
+									'gestionnaire' => 'Gestionnaire',
+									'administrateur' => 'Administrateur',
 								][$user['role']] ?? 'Utilisateur') ?></span>
 							</div>
 						</div>
+						<nav class="dashboard-links" aria-label="Actions disponibles">
+							<a href="/products">Consulter les produits</a>
+							<?php if (in_array($user['role'], ['utilisateur', 'gestionnaire', 'administrateur'], true)) { ?>
+								<a href="/orders/new">Créer une commande</a>
+							<?php } ?>
+							<?php if (in_array($user['role'], ['gestionnaire', 'administrateur'], true)) { ?>
+								<a href="/products/new">Ajouter un produit</a>
+								<a href="/orders">Valider les commandes</a>
+								<a href="/users/new">Créer un compte utilisateur</a>
+							<?php } ?>
+							<?php if ($user['role'] === 'administrateur') { ?>
+								<a href="/customers/new">Créer un client</a>
+							<?php } ?>
+						</nav>
 						<form method="post" action="/logout">
 							<input type="hidden" name="_csrf" value="<?= $escape($csrfToken) ?>">
 							<button class="primary-button" type="submit">Se déconnecter <span aria-hidden="true">→</span></button>

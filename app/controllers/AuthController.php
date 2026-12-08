@@ -24,7 +24,8 @@ class AuthController
 
 	public function home(): void
 	{
-		$this->app->redirect($this->isAuthenticated() ? '/dashboard' : '/login');
+		$user = $this->currentUser();
+		$this->app->redirect($user === null ? '/login' : $this->app->roleAccess()->homePath($user['role']));
 	}
 
 	public function landing(): void
@@ -63,22 +64,35 @@ class AuthController
 		if (($_POST['remember'] ?? '') === '1') {
 			$this->rememberUser((int) $user['id']);
 		}
-		$this->app->redirect('/dashboard');
+		$this->setSessionUser($user);
+		$this->app->redirect($this->app->roleAccess()->homePath($user['role']));
 	}
 
 	public function register(): void
 	{
-		if ($this->redirectIfAuthenticated() === true) {
+		if (!$this->app->roleAccess()->authorize('users.create')) {
 			return;
 		}
 
-		$this->render('register', 'Créer un compte', 'Quelques informations pour commencer.');
+		$user = $this->currentUser();
+		$this->render(
+			'register',
+			'Créer un compte utilisateur',
+			'Créez un accès à la papeterie.',
+			[
+				'user' => $user,
+				'canChooseRole' => $user !== null && $user['role'] === 'administrateur',
+			]
+		);
 	}
 
 	public function createAccount(): void
 	{
+		if (!$this->app->roleAccess()->authorize('users.create')) {
+			return;
+		}
 		if (!$this->hasValidCsrfToken()) {
-			$this->redirectWithMessage('/register', 'La session a expiré. Veuillez réessayer.', 'error');
+			$this->redirectWithMessage('/users/new', 'La session a expiré. Veuillez réessayer.', 'error');
 			return;
 		}
 
@@ -86,41 +100,51 @@ class AuthController
 		$email = strtolower(trim((string) ($_POST['email'] ?? '')));
 		$password = (string) ($_POST['password'] ?? '');
 		$confirmation = (string) ($_POST['password_confirmation'] ?? '');
+		$actor = $this->currentUser();
+		$role = $actor !== null && $actor['role'] === 'administrateur'
+			? (string) ($_POST['role'] ?? 'utilisateur')
+			: 'utilisateur';
 
 		if (mb_strlen($name) < 2 || mb_strlen($name) > 100) {
-			$this->redirectWithMessage('/register', 'Le nom doit contenir entre 2 et 100 caractères.', 'error');
+			$this->redirectWithMessage('/users/new', 'Le nom doit contenir entre 2 et 100 caractères.', 'error');
 			return;
 		}
 		if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-			$this->redirectWithMessage('/register', 'Veuillez saisir une adresse e-mail valide.', 'error');
+			$this->redirectWithMessage('/users/new', 'Veuillez saisir une adresse e-mail valide.', 'error');
 			return;
 		}
 		if (\strlen($password) < 8 || \strlen($password) > 72) {
-			$this->redirectWithMessage('/register', 'Le mot de passe doit contenir entre 8 et 72 caractères.', 'error');
+			$this->redirectWithMessage('/users/new', 'Le mot de passe doit contenir entre 8 et 72 caractères.', 'error');
 			return;
 		}
 		if ($password !== $confirmation) {
-			$this->redirectWithMessage('/register', 'Les deux mots de passe ne correspondent pas.', 'error');
+			$this->redirectWithMessage('/users/new', 'Les deux mots de passe ne correspondent pas.', 'error');
+			return;
+		}
+		if (!\in_array($role, ['utilisateur', 'gestionnaire', 'administrateur'], true)) {
+			$this->redirectWithMessage('/users/new', 'Le rôle sélectionné est invalide.', 'error');
 			return;
 		}
 		if ($this->auth->findUserByEmail($email) !== null) {
-			$this->redirectWithMessage('/register', 'Un compte existe déjà avec cette adresse e-mail.', 'error');
+			$this->redirectWithMessage('/users/new', 'Un compte existe déjà avec cette adresse e-mail.', 'error');
 			return;
 		}
 
 		try {
-			$userId = $this->auth->createUser($name, $email, password_hash($password, PASSWORD_DEFAULT));
+			$this->auth->createUser($name, $email, password_hash($password, PASSWORD_DEFAULT), $role);
 		} catch (PDOException $exception) {
 			if ($exception->getCode() !== '23000') {
 				throw $exception;
 			}
-			$this->redirectWithMessage('/register', 'Un compte existe déjà avec cette adresse e-mail.', 'error');
+			$this->redirectWithMessage('/users/new', 'Un compte existe déjà avec cette adresse e-mail.', 'error');
 			return;
 		}
 
-		session_regenerate_id(true);
-		$_SESSION['user_id'] = $userId;
-		$this->app->redirect('/dashboard');
+		$this->redirectWithMessage(
+			$this->app->roleAccess()->homePath((string) ($actor['role'] ?? '')),
+			'Le compte utilisateur a été créé.',
+			'success'
+		);
 	}
 
 	public function forgotPassword(): void
@@ -216,12 +240,47 @@ class AuthController
 			return;
 		}
 
+		$this->app->redirect($this->app->roleAccess()->homePath($user['role']));
+	}
+
+	public function roleDashboard(string $role): void
+	{
+		$user = $this->currentUser();
+		if ($user === null) {
+			$this->app->redirect('/login');
+			return;
+		}
+		if ($user['role'] !== $role) {
+			$this->app->redirect($this->app->roleAccess()->homePath($user['role']));
+			return;
+		}
+
+		$titles = [
+			'utilisateur' => 'Espace utilisateur',
+			'gestionnaire' => 'Espace gestionnaire',
+			'administrateur' => 'Tableau de bord administrateur',
+		];
 		$this->render(
 			'dashboard',
-			'Votre espace',
+			$titles[$role],
 			'Vous êtes connecté à votre compte.',
 			['user' => $user]
 		);
+	}
+
+	public function utilisateur(): void
+	{
+		$this->roleDashboard('utilisateur');
+	}
+
+	public function gestionnaire(): void
+	{
+		$this->roleDashboard('gestionnaire');
+	}
+
+	public function administrateur(): void
+	{
+		$this->roleDashboard('administrateur');
 	}
 
 	public function logout(): void
@@ -293,7 +352,7 @@ class AuthController
 		}
 
 		session_regenerate_id(true);
-		$_SESSION['user_id'] = (int) $user['id'];
+		$this->setSessionUser($user);
 		$this->auth->deleteRememberToken($selector);
 		$this->rememberUser((int) $user['id']);
 	}
@@ -366,7 +425,14 @@ class AuthController
 			return null;
 		}
 
-		return $this->auth->findUserById((int) $userId);
+		$user = $this->auth->findUserById((int) $userId);
+		if ($user === null) {
+			unset($_SESSION['user'], $_SESSION['user_id']);
+			return null;
+		}
+
+		$this->setSessionUser($user);
+		return $user;
 	}
 
 	protected function redirectIfAuthenticated(): bool
@@ -375,8 +441,20 @@ class AuthController
 			return false;
 		}
 
-		$this->app->redirect('/dashboard');
+		$user = $this->currentUser();
+		$this->app->redirect($user === null ? '/login' : $this->app->roleAccess()->homePath($user['role']));
 		return true;
+	}
+
+	protected function setSessionUser(array $user): void
+	{
+		$_SESSION['user_id'] = (int) $user['id'];
+		$_SESSION['user'] = [
+			'id' => (int) $user['id'],
+			'name' => (string) $user['name'],
+			'email' => (string) $user['email'],
+			'role' => (string) $user['role'],
+		];
 	}
 
 	protected function hasValidCsrfToken(): bool
