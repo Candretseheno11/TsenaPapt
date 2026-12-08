@@ -11,9 +11,9 @@
 | ETU 1 (numéro étudiant du membre 1) | ETU004151 |
 | Membre 2 (nom, prénom) | Raptors3712 |
 | ETU 2 (numéro étudiant du membre 2) | ETU004331 |
-| Contexte choisi (gargote, papeterie, autre) | Papeterie |
+| Contexte choisi (gargote, papeterie, autre) | papeterie |
 | Nom du projet | TsenaPapt |
-| Adresse du dépôt Git | https://github.com/Candretseheno11/TsenaPapt.git |
+| Adresse du dépôt Git |https://github.com/Candretseheno11/TsenaPapt.git|
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -26,12 +26,12 @@
 | 1 | Organisation du binôme | Terminé | 07-12-2026 |
 | 2 | Environnement installé | Terminé | 07-12-2026  |
 | 3 | Premier « Hello » avec Flight | Terminé | 07-12-2026  |
-| 4 | Cahier des charges lu et note de recherche commencée | En cours | … |
-| 5 | Modèle de données et base SQLite | Terminé | 07-12-2026 |
-| 6 | Première entité de bout en bout (clients) | À faire | … |
-| 7 | Authentification et rôles | À faire | en cours |
-| 8 | Maquettes et retours visuels | À faire |  |
-| 9 | Jalon de fin de séance | À faire | … |
+| 4 | Cahier des charges lu et note de recherche commencée | À faire |  08-12-2026 |
+| 5 | Modèle de données et base SQLite | Terminé | 08-12-2026|
+| 6 | Première entité de bout en bout (clients) | À faire | 08-12-2026 |
+| 7 | Authentification et rôles | À faire |08-12-2026|
+| 8 | Maquettes et retours visuels | À faire | 08-12-2026 |
+| 9 | Jalon de fin de séance | À faire |08-12-2026|
 
 ---
 
@@ -51,9 +51,9 @@
 ## Étape 2 : Environnement
 
 - [x] PHP installé (version : 8)
-- [ ] Composer installé (version : 2)
+- [x] Composer installé (version : 2)
 - [x] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
-- [] Environnement identique ou comparable chez les deux membres
+- [x] Environnement identique ou comparable chez les deux membres
 
 **Difficultés rencontrées et solutions trouvées :** …
 
@@ -64,7 +64,7 @@
 - [x] FlightPHP installé
 - [x] Une première route répond dans le navigateur
 - [ ] Choix de départ : minimal / squelette (barrer la mention inutile)
-- [ ] Le rôle de chaque dossier ou fichier principal est compris
+- [x] Le rôle de chaque dossier ou fichier principal est compris
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
 
@@ -98,8 +98,8 @@
 - [ ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
 - [x] Fichier `schema.sql` écrit
 - [x] Fichier `seed.sql` avec des données de démonstration
-- [ ] Base SQLite créée à partir des scripts
-- [ ] Connexion PDO fonctionnelle
+- [x] Base SQLite créée à partir des scripts
+- [x] Connexion PDO fonctionnelle
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
@@ -186,7 +186,7 @@ Une ligne par séance de travail.
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :**5
 
 **Difficultés principales du projet :** …
 

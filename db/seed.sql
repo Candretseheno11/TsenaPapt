@@ -1,16 +1,14 @@
 -- =====================================================================
 -- Papeterie : jeu de données de démonstration (à exécuter APRÈS schema.sql)
--- Les mots de passe sont posés par db/init.php (marqueur __A_REMPLACER__).
+-- Les mots de passe de démonstration sont posés par db/init.php (marqueurs de remplacement).
 -- Avec le CLI sqlite3 seul, les comptes existent mais ne peuvent pas se connecter.
 -- Montants : entiers, devise définie dans app/bootstrap.php (CURRENCY).
 -- =====================================================================
 PRAGMA foreign_keys = ON;
 
 INSERT INTO users (id, name, email, password_hash, role) VALUES
- (1, 'Administrateur Démo', 'admin@papeterie.test',        '__A_REMPLACER__', 'administrateur'),
- (2, 'Gestionnaire Démo',   'gestionnaire@papeterie.test', '__A_REMPLACER__', 'gestionnaire'),
- (3, 'Employé Démo 1',      'employe1@papeterie.test',     '__A_REMPLACER__', 'utilisateur'),
- (4, 'Employé Démo 2',      'employe2@papeterie.test',     '__A_REMPLACER__', 'utilisateur');
+ (1, 'Administrateur Démo', 'admin@papeterie.test',        '__ADMIN_A_REMPLACER__', 'administrateur'),
+ (2, 'Gestionnaire Démo',   'gestionnaire@papeterie.test', '__GESTIONNAIRE_A_REMPLACER__', 'gestionnaire');
 
 INSERT INTO categories (id, name, description) VALUES
  (1, 'Écriture',                  'Stylos, crayons, surligneurs, marqueurs'),
@@ -57,43 +55,53 @@ VALUES (1, 'ECR-006', 'Gomme blanche (ancien modèle)', 400, 0, 0, '2026-11-20 0
 INSERT INTO customers (id, name, type, email, phone, address, created_by) VALUES
  (1,  'École Les Lauriers',        'ecole',       'direction@leslauriers.example.com',  '034 00 100 01', 'Rue des Écoles, secteur nord', 2),
  (2,  'Collège Saint-Michel',      'ecole',       'intendance@saintmichel.example.com', '034 00 100 02', 'Avenue principale', 2),
- (3,  'Cabinet Rakoto & Associés', 'entreprise',  'contact@rakoto-associes.example.com','034 00 100 03', 'Immeuble Les Palmiers, 2e étage', 3),
- (4,  'Hanitra Rasoamanana',       'particulier', 'hanitra.r@example.com',              '034 00 100 04', NULL, 3),
- (5,  'Boutique Mada Print',       'entreprise',  'commandes@madaprint.example.com',    '034 00 100 05', 'Zone commerciale, boutique 7', 3),
- (6,  'Association Tanjona',       'association', 'tanjona@example.com',                '034 00 100 06', 'Maison des associations', 4),
- (7,  'Jean Randria',              'particulier', NULL,                                 '034 00 100 07', NULL, 4),
- (8,  'Pharmacie Soa',             'entreprise',  'pharmacie.soa@example.com',          '034 00 100 08', 'Place du marché', 3),
+ (3,  'Cabinet Rakoto & Associés', 'entreprise',  'contact@rakoto-associes.example.com','034 00 100 03', 'Immeuble Les Palmiers, 2e étage', 2),
+ (4,  'Hanitra Rasoamanana',       'particulier', 'hanitra.r@example.com',              '034 00 100 04', NULL, 2),
+ (5,  'Boutique Mada Print',       'entreprise',  'commandes@madaprint.example.com',    '034 00 100 05', 'Zone commerciale, boutique 7', 2),
+ (6,  'Association Tanjona',       'association', 'tanjona@example.com',                '034 00 100 06', 'Maison des associations', 2),
+ (7,  'Jean Randria',              'particulier', NULL,                                 '034 00 100 07', NULL, 2),
+ (8,  'Pharmacie Soa',             'entreprise',  'pharmacie.soa@example.com',          '034 00 100 08', 'Place du marché', 2),
  (9,  'Lycée Les Cigales',         'ecole',       'economat@lescigales.example.com',    '034 00 100 09', 'Boulevard de l''Université', 2),
- (10, 'Miora Andriamihaja',        'particulier', 'miora.a@example.com',                '034 00 100 10', NULL, 4),
- (11, 'Imprimerie Vola',           'entreprise',  'achats@vola.example.com',            '034 00 100 11', 'Zone industrielle', 3),
+ (10, 'Miora Andriamihaja',        'particulier', 'miora.a@example.com',                '034 00 100 10', NULL, 2),
+ (11, 'Imprimerie Vola',           'entreprise',  'achats@vola.example.com',            '034 00 100 11', 'Zone industrielle', 2),
  (12, 'ONG Fanilo',                'association', 'contact@fanilo.example.org',         '034 00 100 12', 'Résidence Les Jacarandas', 2),
- (13, 'Tiana Rakotomalala',        'particulier', NULL,                                 '034 00 100 13', NULL, 4),
- (14, 'Cabinet Dentaire Ravo',     'entreprise',  'accueil@dentaire-ravo.example.com',  '034 00 100 14', 'Centre-ville', 3);
+ (13, 'Tiana Rakotomalala',        'particulier', NULL,                                 '034 00 100 13', NULL, 2),
+ (14, 'Cabinet Dentaire Ravo',     'entreprise',  'accueil@dentaire-ravo.example.com',  '034 00 100 14', 'Centre-ville', 2);
 
 -- Client dans la corbeille, sans commande (peut être purgé définitivement)
 INSERT INTO customers (id, name, type, created_by, deleted_at)
 VALUES (15, 'Boutique Akory (fermée)', 'entreprise', 2, '2026-11-20 08:30:00');
 
+INSERT INTO users (name, email, password_hash, role, customer_id)
+SELECT c.name,
+       COALESCE(c.email, 'client-' || c.id || '@papeterie.test'),
+       '__CLIENT_A_REMPLACER__',
+       'utilisateur',
+       c.id
+FROM customers c
+WHERE c.deleted_at IS NULL
+ORDER BY c.id;
+
 INSERT INTO orders (id, reference, customer_id, user_id, status, order_date, note, deleted_at) VALUES
- (1,  'CMD-2026-0001',  1, 3, 'livree',     '2026-09-03', 'Rentrée : lot cahiers et crayons', NULL),
- (2,  'CMD-2026-0002',  2, 4, 'livree',     '2026-09-10', NULL, NULL),
- (3,  'CMD-2026-0003',  4, 4, 'livree',     '2026-09-17', NULL, NULL),
- (4,  'CMD-2026-0004',  3, 3, 'livree',     '2026-09-24', 'Fournitures de bureau du trimestre', NULL),
- (5,  'CMD-2026-0005',  5, 3, 'livree',     '2026-10-02', NULL, NULL),
- (6,  'CMD-2026-0006',  1, 4, 'livree',     '2026-10-08', NULL, NULL),
- (7,  'CMD-2026-0007',  7, 4, 'livree',     '2026-10-14', NULL, NULL),
- (8,  'CMD-2026-0008',  8, 3, 'payee',      '2026-10-21', NULL, NULL),
- (9,  'CMD-2026-0009',  9, 3, 'livree',     '2026-10-27', 'Grosse commande de rentrée de période', NULL),
- (10, 'CMD-2026-0010',  6, 4, 'livree',     '2026-11-03', NULL, NULL),
- (11, 'CMD-2026-0011',  2, 3, 'livree',     '2026-11-09', NULL, NULL),
- (12, 'CMD-2026-0012', 10, 4, 'payee',      '2026-11-14', NULL, NULL),
- (13, 'CMD-2026-0013', 11, 3, 'livree',     '2026-11-19', NULL, NULL),
- (14, 'CMD-2026-0014',  3, 4, 'annulee',    '2026-11-25', 'Annulée à la demande du client', NULL),
- (15, 'CMD-2026-0015', 12, 3, 'payee',      '2026-11-28', NULL, NULL),
- (16, 'CMD-2026-0016',  1, 3, 'en_attente', '2026-12-02', NULL, NULL),
- (17, 'CMD-2026-0017',  4, 4, 'en_attente', '2026-12-04', NULL, NULL),
- (18, 'CMD-2026-0018',  9, 3, 'en_attente', '2026-12-05', NULL, NULL),
- (19, 'CMD-2026-0019', 13, 4, 'annulee',    '2026-12-01', 'Saisie en double', '2026-12-03 10:15:00');
+ (1,  'CMD-2026-0001',  1, 2, 'livree',     '2026-09-03', 'Rentrée : lot cahiers et crayons', NULL),
+ (2,  'CMD-2026-0002',  2, 2, 'livree',     '2026-09-10', NULL, NULL),
+ (3,  'CMD-2026-0003',  4, 2, 'livree',     '2026-09-17', NULL, NULL),
+ (4,  'CMD-2026-0004',  3, 2, 'livree',     '2026-09-24', 'Fournitures de bureau du trimestre', NULL),
+ (5,  'CMD-2026-0005',  5, 2, 'livree',     '2026-10-02', NULL, NULL),
+ (6,  'CMD-2026-0006',  1, 2, 'livree',     '2026-10-08', NULL, NULL),
+ (7,  'CMD-2026-0007',  7, 2, 'livree',     '2026-10-14', NULL, NULL),
+ (8,  'CMD-2026-0008',  8, 2, 'payee',      '2026-10-21', NULL, NULL),
+ (9,  'CMD-2026-0009',  9, 2, 'livree',     '2026-10-27', 'Grosse commande de rentrée de période', NULL),
+ (10, 'CMD-2026-0010',  6, 2, 'livree',     '2026-11-03', NULL, NULL),
+ (11, 'CMD-2026-0011',  2, 2, 'livree',     '2026-11-09', NULL, NULL),
+ (12, 'CMD-2026-0012', 10, 2, 'payee',      '2026-11-14', NULL, NULL),
+ (13, 'CMD-2026-0013', 11, 2, 'livree',     '2026-11-19', NULL, NULL),
+ (14, 'CMD-2026-0014',  3, 2, 'annulee',    '2026-11-25', 'Annulée à la demande du client', NULL),
+ (15, 'CMD-2026-0015', 12, 2, 'payee',      '2026-11-28', NULL, NULL),
+ (16, 'CMD-2026-0016',  1, 2, 'en_attente', '2026-12-02', NULL, NULL),
+ (17, 'CMD-2026-0017',  4, 2, 'en_attente', '2026-12-04', NULL, NULL),
+ (18, 'CMD-2026-0018',  9, 2, 'en_attente', '2026-12-05', NULL, NULL),
+ (19, 'CMD-2026-0019', 13, 2, 'annulee',    '2026-12-01', 'Saisie en double', '2026-12-03 10:15:00');
 
 -- Dates de création réalistes (sinon : date du jour de l'initialisation)
 UPDATE orders SET created_at = order_date || ' 10:00:00', updated_at = order_date || ' 10:00:00';
@@ -126,6 +134,12 @@ FROM l JOIN products p ON p.sku = l.sku;
 
 INSERT INTO audit_logs (user_id, action, entity, entity_id, details, ip, created_at) VALUES
  (2, 'LOGIN',  NULL,       NULL, NULL,                                  '127.0.0.1', '2026-12-01 08:02:11'),
- (4, 'CREATE', 'order',    19,   '{"reference":"CMD-2026-0019"}',       '127.0.0.1', '2026-12-01 14:20:40'),
+ (2, 'CREATE', 'order',    19,   '{"reference":"CMD-2026-0019"}',       '127.0.0.1', '2026-12-01 14:20:40'),
  (2, 'DELETE', 'order',    19,   '{"motif":"saisie en double"}',        '127.0.0.1', '2026-12-03 10:15:00'),
  (2, 'DELETE', 'customer', 15,   '{"name":"Boutique Akory (fermée)"}',  '127.0.0.1', '2026-11-20 08:30:00');
+
+
+-- admin@papeterie.test	Admin#2026
+-- gestionnaire@papeterie.test	Gestion#2026
+-- Comptes utilisateurs clients : e-mail de la fiche client, ou client-{id}@papeterie.test s'il manque
+-- Mot de passe des comptes clients : Employe#2026

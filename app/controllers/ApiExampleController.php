@@ -13,6 +13,9 @@ class ApiExampleController {
 	}
 
 	public function getUsers() {
+		if (!$this->app->roleAccess()->authorize('users.manage')) {
+			return;
+		}
 		// You could actually pull data from the database if you had one set up
 		// $users = $this->app->db()->fetchAll("SELECT * FROM users");
 		$users = [
@@ -28,6 +31,9 @@ class ApiExampleController {
 	}
 
 	public function getUser($id) {
+		if (!$this->app->roleAccess()->authorize('users.manage')) {
+			return;
+		}
 		// You could actually pull data from the database if you had one set up
 		// $user = $this->app->db()->fetchRow("SELECT * FROM users WHERE id = ?", [ $id ]);
 		$users = [
@@ -45,6 +51,9 @@ class ApiExampleController {
 	}
 
 	public function updateUser($id) {
+		if (!$this->app->roleAccess()->authorize('users.manage')) {
+			return;
+		}
 		// You could actually update data from the database if you had one set up
 		// $statement = $this->app->db()->runQuery("UPDATE users SET email = ? WHERE id = ?", [ $this->app->data['email'], $id ]);
 		$this->app->json([ 'success' => true, 'id' => $id ], 200, true, 'utf-8', JSON_PRETTY_PRINT);
