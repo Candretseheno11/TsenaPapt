@@ -47,3 +47,15 @@
     </table>
   </div>
 <?php endif; ?>
+
+<?php if ($pagination['pages'] > 1): ?>
+  <nav class="pagination" aria-label="Pagination des produits">
+    <?php if ($pagination['page'] > 1): ?>
+      <a class="button button-dark button-small" href="/products?<?= e(http_build_query(array_merge($filters, ['page' => $pagination['page'] - 1]))) ?>">Précédente</a>
+    <?php endif; ?>
+    <span>Page <?= (int) $pagination['page'] ?> sur <?= (int) $pagination['pages'] ?> · <?= (int) $pagination['total'] ?> produits</span>
+    <?php if ($pagination['page'] < $pagination['pages']): ?>
+      <a class="button button-dark button-small" href="/products?<?= e(http_build_query(array_merge($filters, ['page' => $pagination['page'] + 1]))) ?>">Suivante</a>
+    <?php endif; ?>
+  </nav>
+<?php endif; ?>

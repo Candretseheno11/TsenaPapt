@@ -21,10 +21,7 @@ Depuis la racine du projet :
 
 ```bash
 composer install
-composer start
 ```
-
-Ouvrir ensuite [http://localhost:8000](http://localhost:8000).
 
 Si `data/papeterie.sqlite` n’existe pas encore, initialisez la base avant de démarrer le serveur :
 
@@ -33,6 +30,14 @@ php db/init.php
 ```
 
 Cette commande applique le schéma et charge les comptes et données de démonstration. Elle refuse de remplacer une base déjà existante ; si le fichier existe, conservez-le et passez directement à `composer start`.
+
+Lancez ensuite le serveur :
+
+```bash
+composer start
+```
+
+Ouvrir ensuite [http://localhost:8000](http://localhost:8000).
 
 > **Attention :** `php db/init.php --fresh` supprime la base existante avant de la recréer. Sauvegardez `data/papeterie.sqlite` avant de l’utiliser ; les données enregistrées seront perdues.
 
@@ -59,6 +64,8 @@ Ces identifiants valent pour une base nouvellement créée avec le seed. Lors de
 - **Utilisateur / client** : consulter les produits, créer une commande pour sa propre fiche et consulter uniquement ses commandes.
 - **Gestionnaire** : consulter toutes les commandes, en créer pour le client choisi, gérer les produits et créer des comptes utilisateur.
 - **Administrateur** : accès complet, dont la gestion des clients et des comptes.
+
+Les listes de produits et de commandes sont paginées par cinq éléments. Les gestionnaires et administrateurs peuvent valider ou refuser une commande en attente ; un refus restitue au stock les produits réservés par cette commande.
 
 ## Initialisation manuelle de la base
 

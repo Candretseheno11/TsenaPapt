@@ -107,6 +107,16 @@
 	cursor: pointer;
 }
 
+.button-danger {
+	background: var(--danger);
+	color: #fff;
+}
+
+.button-danger:hover {
+	background: #8c3520;
+	box-shadow: 0 8px 18px rgba(140, 53, 32, .14);
+}
+
 .button:disabled {
 	opacity: .6;
 	box-shadow: none;
@@ -373,18 +383,41 @@
 	white-space: nowrap;
 }
 
-.page td a {
+.page td a:not(.button) {
 	color: var(--green-dark);
 	font-weight: 700;
 }
 
-.page td a:hover {
+.page td a:not(.button):hover {
 	text-decoration: underline;
 	text-underline-offset: 3px;
 }
 
+.table-actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	align-items: center;
+	gap: 8px;
+}
+
 .inline-form {
 	margin: 0;
+}
+
+.pagination {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	margin-top: 20px;
+}
+
+.pagination > span {
+	color: var(--muted);
+	font-size: 14px;
+	font-weight: 600;
 }
 
 /* ---------- Fiche détail (dl) ---------- */

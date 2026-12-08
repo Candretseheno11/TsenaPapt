@@ -14,6 +14,19 @@ function currency(): string { return defined('CURRENCY') ? CURRENCY : 'Ar'; }
 function money($n): string { return number_format((int) $n, 0, ',', ' ') . ' ' . currency(); }
 function current_user(): ?array { return $_SESSION['user'] ?? null; }
 
+function pagination_page(): ?int
+{
+    $value = $_GET['page'] ?? '1';
+    $page = (is_string($value) || is_int($value)) ? filter_var((string) $value, FILTER_VALIDATE_INT) : false;
+    if ($page === false || $page < 1) {
+        Flight::response()->status(400);
+        Flight::response()->write('Le numéro de page est invalide.');
+        return null;
+    }
+
+    return $page;
+}
+
 /* ---------- Messages flash (succès / erreur après une redirection) ---------- */
 function flash(string $type, string $msg): void { $_SESSION['flash'][] = ['type' => $type, 'msg' => $msg]; }
 function flash_pull(): array { $f = $_SESSION['flash'] ?? []; unset($_SESSION['flash']); return $f; }
