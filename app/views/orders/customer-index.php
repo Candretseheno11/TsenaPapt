@@ -25,18 +25,20 @@
     <p>Aucune commande ne correspond à ce statut.</p>
   <?php endif; ?>
 <?php else: ?>
-  <table>
-    <thead><tr><th>Référence</th><th>Date</th><th>Statut</th><th class="num">Total</th><th>Action</th></tr></thead>
-    <tbody>
-      <?php foreach ($orders as $order): ?>
-        <tr>
-          <td><a href="/orders/<?= (int) $order['id'] ?>"><?= e($order['reference']) ?></a></td>
-          <td><?= e($order['order_date']) ?></td>
-          <td><?= e(OrderModel::STATUSES[$order['status']] ?? $order['status']) ?></td>
-          <td class="num"><?= e(money($order['total_amount'])) ?></td>
-          <td><a class="button button-dark button-small" href="/orders/<?= (int) $order['id'] ?>">Détails</a></td>
-        </tr>
-      <?php endforeach; ?>
-    </tbody>
-  </table>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Référence</th><th>Date</th><th>Statut</th><th class="num">Total</th><th>Action</th></tr></thead>
+      <tbody>
+        <?php foreach ($orders as $order): ?>
+          <tr>
+            <td><a href="/orders/<?= (int) $order['id'] ?>"><?= e($order['reference']) ?></a></td>
+            <td><?= e($order['order_date']) ?></td>
+            <td><?= e(OrderModel::STATUSES[$order['status']] ?? $order['status']) ?></td>
+            <td class="num"><?= e(money($order['total_amount'])) ?></td>
+            <td><a class="button button-dark button-small" href="/orders/<?= (int) $order['id'] ?>">Détails</a></td>
+          </tr>
+        <?php endforeach; ?>
+      </tbody>
+    </table>
+  </div>
 <?php endif; ?>

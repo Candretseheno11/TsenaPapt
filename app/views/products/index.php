@@ -29,19 +29,21 @@
 <?php if (!$products): ?>
   <p>Aucun produit ne correspond à ces filtres.</p>
 <?php else: ?>
-  <table>
-    <thead><tr><th>Référence</th><th>Produit</th><th>Catégorie</th><th class="num">Prix</th><th class="num">Stock</th><th>Action</th></tr></thead>
-    <tbody>
-      <?php foreach ($products as $product): ?>
-        <tr>
-          <td><?= e($product['sku']) ?></td>
-          <td><?= e($product['name']) ?></td>
-          <td><?= e($product['category_name']) ?></td>
-          <td class="num"><?= e(money($product['unit_price'])) ?></td>
-          <td class="num"><?= (int) $product['stock_qty'] ?></td>
-          <td><a class="button button-dark button-small" href="/products/<?= (int) $product['id'] ?>">Détails</a></td>
-        </tr>
-      <?php endforeach; ?>
-    </tbody>
-  </table>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Référence</th><th>Produit</th><th>Catégorie</th><th class="num">Prix</th><th class="num">Stock</th><th>Action</th></tr></thead>
+      <tbody>
+        <?php foreach ($products as $product): ?>
+          <tr>
+            <td><?= e($product['sku']) ?></td>
+            <td><?= e($product['name']) ?></td>
+            <td><?= e($product['category_name']) ?></td>
+            <td class="num"><?= e(money($product['unit_price'])) ?></td>
+            <td class="num"><?= (int) $product['stock_qty'] ?></td>
+            <td><a class="button button-dark button-small" href="/products/<?= (int) $product['id'] ?>">Détails</a></td>
+          </tr>
+        <?php endforeach; ?>
+      </tbody>
+    </table>
+  </div>
 <?php endif; ?>
