@@ -1,6 +1,7 @@
 <?php
 
 use app\controllers\ApiExampleController;
+use app\controllers\AuthController;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
@@ -13,13 +14,17 @@ use flight\net\Router;
 // This wraps all routes in the group with the SecurityHeadersMiddleware
 $router->group('', function(Router $router) use ($app) {
 
-	$router->get('/', function() use ($app) {
-		$app->render('welcome', [ 'message' => 'You are gonna do great things!' ]);
-	});
-
-	$router->get('/hello-world/@name', function($name) {
-		echo '<h1>Hello world! Oh hey '.$name.'!</h1>';
-	});
+	$router->get('/', [ AuthController::class, 'landing' ]);
+	$router->get('/login', [ AuthController::class, 'login' ]);
+	$router->post('/login', [ AuthController::class, 'authenticate' ]);
+	$router->get('/register', [ AuthController::class, 'register' ]);
+	$router->post('/register', [ AuthController::class, 'createAccount' ]);
+	$router->get('/forgot-password', [ AuthController::class, 'forgotPassword' ]);
+	$router->post('/forgot-password', [ AuthController::class, 'sendPasswordReset' ]);
+	$router->get('/reset-password/@token', [ AuthController::class, 'resetPassword' ]);
+	$router->post('/reset-password/@token', [ AuthController::class, 'updatePassword' ]);
+	$router->get('/dashboard', [ AuthController::class, 'dashboard' ]);
+	$router->post('/logout', [ AuthController::class, 'logout' ]);
 
 	$router->group('/api', function() use ($router) {
 		$router->get('/users', [ ApiExampleController::class, 'getUsers' ]);

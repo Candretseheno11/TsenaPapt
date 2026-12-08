@@ -62,6 +62,9 @@ $app->set('csp_nonce', $nonce);
  *           User Configuration               *
  **********************************************/
 return [
+	'app_url' => 'http://localhost:8000',
+	'mail_from' => 'noreply@example.com',
+
 	/**************************************
 	 *         Database Settings          *
 	 **************************************/
@@ -72,8 +75,7 @@ return [
 		// 'user'     => 'your_username',  // Database user (e.g., 'root')
 		// 'password' => 'your_password',  // Database password (never commit real passwords)
 
-		// SQLite Example:
-		// 'file_path' => __DIR__ . $ds . '..' . $ds . 'database.sqlite', // Path to SQLite file
+		'file_path' => __DIR__ . $ds . '..' . $ds . 'database.sqlite', // Path to SQLite file
 	],
 
 	// Google OAuth Credentials
