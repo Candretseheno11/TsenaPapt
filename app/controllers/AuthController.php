@@ -27,6 +27,11 @@ class AuthController
 		$this->app->redirect($this->isAuthenticated() ? '/dashboard' : '/login');
 	}
 
+	public function landing(): void
+	{
+		$this->app->render('landing');
+	}
+
 	public function login(): void
 	{
 		if ($this->redirectIfAuthenticated() === true) {

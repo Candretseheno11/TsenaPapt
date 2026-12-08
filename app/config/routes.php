@@ -14,7 +14,7 @@ use flight\net\Router;
 // This wraps all routes in the group with the SecurityHeadersMiddleware
 $router->group('', function(Router $router) use ($app) {
 
-	$router->get('/', [ AuthController::class, 'home' ]);
+	$router->get('/', [ AuthController::class, 'landing' ]);
 	$router->get('/login', [ AuthController::class, 'login' ]);
 	$router->post('/login', [ AuthController::class, 'authenticate' ]);
 	$router->get('/register', [ AuthController::class, 'register' ]);
