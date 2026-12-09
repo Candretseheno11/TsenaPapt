@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\models\AuthModel;
+use app\models\AdminDashboardModel;
 use flight\Engine;
 use PDOException;
 
