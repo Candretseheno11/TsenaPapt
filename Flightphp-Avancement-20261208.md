@@ -37,16 +37,16 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Produits et catégories | Terminé | … |
-| 2 | Commandes et lignes de commande | Terminé | … |
-| 3 | Tri, recherche et filtres | En cours | … |
-| 4 | Formulaires complets | Terminé | … |
+| 1 | Produits et catégories | Terminé | 07/12/2026 |
+| 2 | Commandes et lignes de commande | Terminé | 08/12/2026 |
+| 3 | Tri, recherche et filtres | Terminé | 09/12/2026 |
+| 4 | Formulaires complets | Terminé | 08/12/2026 |
 | 5 | Suppression logique et suppression définitive | À faire | … |
-| 6 | Tableau de bord | À faire | … |
-| 7 | Profil et paramètres | À faire | … |
-| 8 | Navigation et retours à l'utilisateur | À faire | … |
-| 9 | Design finalisé | En cours | … |
-| 10 | Jalon final et démonstration | À faire | … |
+| 6 | Tableau de bord | Terminé | 08/12/2026 |
+| 7 | Profil et paramètres | En cours | … |
+| 8 | Navigation et retours à l'utilisateur | Termine | 09/12/2026 |
+| 9 | Design finalisé | Terminé | 09/12/2026 |
+| 10 | Jalon final et démonstration | En cours | … |
 
 ---
 
@@ -56,7 +56,7 @@
 |---|---|---|---|
 | Tables `Category` et `Product` ajoutées au schéma | [*] | 07/12/2026 | ETU 1 |
 | Liste des produits avec leur catégorie | [*] | 08/12/2026 | les deux|
-| Détail d'un produit | [] | … | … |
+| Détail d'un produit | [*] | 08/12/2026 | les deux |
 | Création et modification d'un produit (prix, stock, catégorie) | [*] | 08/12/2026 |  ETU 1  |
 | Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [*] | 08/12/2026| ETU 2  |
 
@@ -93,7 +93,7 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [ ] | … | … |
+| Tri par colonne sur l'ensemble des données (côté serveur) | [*] | 09/12/2026 | les deux |
 | Recherche textuelle avec délai de déclenchement | [*] | 08/12/2026 | ETU 2 |
 | Filtres (statut, date, catégorie) | [*] | 08/12/2026  | ETU1 |
 | Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … | … |
@@ -113,11 +113,11 @@
 - [*] Saisie conservée après une erreur
 - [ ] Protection contre le double envoi (bouton désactivé ou jeton)
 - [*] Validation côté serveur au moins aussi stricte que côté client
-- [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
+- [*] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
 |---|---|---|
-| … | … | … |
+| login | Identificatio | … |
 
 ---
 
@@ -197,9 +197,9 @@
 
 ## Étape 10 : Jalon final et démonstration
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
+- [*] Dépôt Git propre, avec un historique de commits lisible
+- [*] `README` à jour (installation, lancement, comptes de démonstration)
+- [*] `schema.sql` et `seed.sql` à jour
 - [ ] Maquettes et charte ajoutées au dépôt
 - [ ] Note de recherche complète, sources incluses
 
@@ -214,7 +214,7 @@
 - [ ] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
 - [ ] Changer son mot de passe en saisissant l'ancien
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : 386ac3b066b7e297650fd96d02fa0789a0faf785**
 
 ---
 
