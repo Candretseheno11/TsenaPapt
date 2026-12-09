@@ -262,31 +262,83 @@ class AuthController
 			return;
 		}
 
-		$this->app->redirect($this->app->roleAccess()->homePath($user['role']));
-	}
-
-	public function roleDashboard(): void
-	{
-		if ($this->currentUser() === null) {
-			$this->app->redirect('/login');
+		if ($user['role'] === 'administrateur' || $user['role'] === 'administrator') {
+			$this->app->redirect('/admin');
 			return;
 		}
-		$this->app->redirect('/products');
+
+		$this->render(
+			'dashboard',
+			'Votre espace',
+			'Vous êtes connecté à votre compte.',
+			['user' => $user]
+		);
 	}
 
-	public function utilisateur(): void
+	public function adminDashboard(): void
 	{
-		$this->roleDashboard();
+		$user = $this->requireAdministrator();
+		if ($user === null) {
+			return;
+		}
+
+		$period = filter_var($_GET['period'] ?? 30, FILTER_VALIDATE_INT);
+		$period = \in_array($period, [30, 90, 365], true) ? $period : 30;
+		$model = new AdminDashboardModel($this->app->db());
+
+		$this->app->render('admin/dashboard', [
+			'user' => $user,
+			'csrfToken' => $this->csrfToken(),
+			'data' => $model->getDashboardData($period),
+			'period' => $period,
+			'flash' => $this->takeFlash(),
+		]);
 	}
 
-	public function gestionnaire(): void
+	public function adminList(string $type): void
 	{
-		$this->roleDashboard();
-	}
+		$user = $this->requireAdministrator();
+		if ($user === null) {
+			return;
+		}
 
-	public function administrateur(): void
-	{
-		$this->roleDashboard();
+		$page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT);
+		$page = $page === false ? 1 : max(1, (int) $page);
+		$filters = [
+			'q' => $this->queryString('q'),
+			'type' => $this->queryString('type'),
+			'category' => $this->queryString('category'),
+			'stock' => $this->queryString('stock'),
+			'status' => $this->queryString('status'),
+			'from' => $this->queryString('from'),
+			'to' => $this->queryString('to'),
+			'sort' => $this->queryString('sort'),
+			'dir' => $this->queryString('dir'),
+		];
+		$invalidDateFilter = $type === 'commandes'
+			&& (($filters['from'] !== '' && !$this->isValidDate($filters['from']))
+				|| ($filters['to'] !== '' && !$this->isValidDate($filters['to'])));
+		if ($filters['from'] !== '' && !$this->isValidDate($filters['from'])) {
+			$filters['from'] = '';
+		}
+		if ($filters['to'] !== '' && !$this->isValidDate($filters['to'])) {
+			$filters['to'] = '';
+		}
+
+		$model = new AdminDashboardModel($this->app->db());
+		$list = $model->getList($type, $filters, $page);
+		$this->app->render('admin/list', [
+			'user' => $user,
+			'csrfToken' => $this->csrfToken(),
+			'list' => $list,
+			'flash' => $this->takeFlash(),
+			'invalidDateFilter' => $invalidDateFilter,
+			'pageTitle' => [
+				'clients' => 'Clients',
+				'produits' => 'Produits',
+				'commandes' => 'Commandes',
+			][$type] ?? 'Liste',
+		]);
 	}
 
 	public function logout(): void
@@ -509,5 +561,37 @@ class AuthController
 	protected function isValidTokenFormat(string $token): bool
 	{
 		return preg_match('/\A[a-f0-9]{64}\z/', $token) === 1;
+	}
+
+	protected function requireAdministrator(): ?array
+	{
+		$user = $this->currentUser();
+		if ($user === null) {
+			$this->app->redirect('/login');
+			return null;
+		}
+
+		if (!\in_array($user['role'], ['administrateur', 'administrator'], true)) {
+			$this->app->redirect('/dashboard');
+			return null;
+		}
+
+		return $user;
+	}
+
+	protected function queryString(string $key): string
+	{
+		$value = $_GET[$key] ?? '';
+		return \is_string($value) ? trim($value) : '';
+	}
+
+	protected function isValidDate(string $value): bool
+	{
+		if ($value === '') {
+			return false;
+		}
+
+		$date = \DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+		return $date !== false && $date->format('Y-m-d') === $value;
 	}
 }
