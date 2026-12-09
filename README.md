@@ -53,6 +53,7 @@ php -S localhost:8000 -t public
 |---|---|---|
 | Administrateur | `admin@papeterie.test` | `Admin#2026` |
 | Gestionnaire | `gestionnaire@papeterie.test` | `Gestion#2026` |
+| Client (`utilisateur`) | Adresse e-mail de sa fiche client | `Employe#2026` |
 
 Un compte `utilisateur` est créé pour chaque client actif du seed. Si la fiche n’a pas d’adresse e-mail, l’identifiant est `client-{id}@papeterie.test` ; les deux exemples du seed sont `client-7@papeterie.test` et `client-13@papeterie.test`.
 

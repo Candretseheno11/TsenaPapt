@@ -32,35 +32,42 @@ class OrderModel extends Model
         return $st->fetchAll();
     }
 
-    public static function forCustomer(int $customerId): array
+    public static function forCustomer(int $customerId, int $page = 1): array
     {
-        $st = self::db()->prepare('SELECT id, reference, status, order_date, total_amount
-                                   FROM v_orders WHERE customer_id = ? AND deleted_at IS NULL
-                                   ORDER BY order_date DESC, id DESC');
-        $st->execute([$customerId]);
-        return $st->fetchAll();
+        return self::paginate(
+            'v_orders',
+            'customer_id = ? AND deleted_at IS NULL',
+            [$customerId],
+            'id, reference, status, order_date, total_amount',
+            'order_date DESC, id DESC',
+            $page,
+            5
+        );
     }
 
-    public static function forUser(int $userId, array $filters = []): array
+    public static function forUser(int $userId, array $filters = [], int $page = 1): array
     {
         $options = self::listOptions($filters);
-        $sql = 'SELECT id, reference, status, order_date, total_amount
-             FROM v_orders
-             WHERE customer_id = (
+        $where = 'customer_id = (
                  SELECT customer_id FROM users
                  WHERE id = ? AND role = \'utilisateur\' AND is_active = 1
              )
                AND deleted_at IS NULL';
         $args = [$userId];
         if ($options['status'] !== '') {
-            $sql .= ' AND status = ?';
+            $where .= ' AND status = ?';
             $args[] = $options['status'];
         }
-        $sql .= ' ORDER BY ' . $options['orderBy'];
 
-        $st = self::db()->prepare($sql);
-        $st->execute($args);
-        return $st->fetchAll();
+        return self::paginate(
+            'v_orders',
+            $where,
+            $args,
+            'id, reference, status, order_date, total_amount',
+            $options['orderBy'],
+            $page,
+            5
+        );
     }
 
     public static function findForUser(int $id, int $userId): ?array
@@ -76,21 +83,25 @@ class OrderModel extends Model
         return $st->fetch() ?: null;
     }
 
-    public static function allForStaff(array $filters = []): array
+    public static function allForStaff(array $filters = [], int $page = 1): array
     {
         $options = self::listOptions($filters);
-        $sql = 'SELECT id, reference, status, customer_name, user_name, order_date, total_amount
-                FROM v_orders WHERE deleted_at IS NULL';
+        $where = 'deleted_at IS NULL';
         $args = [];
         if ($options['status'] !== '') {
-            $sql .= ' AND status = ?';
+            $where .= ' AND status = ?';
             $args[] = $options['status'];
         }
-        $sql .= ' ORDER BY ' . $options['orderBy'];
 
-        $st = self::db()->prepare($sql);
-        $st->execute($args);
-        return $st->fetchAll();
+        return self::paginate(
+            'v_orders',
+            $where,
+            $args,
+            'id, reference, status, customer_name, user_name, order_date, total_amount',
+            $options['orderBy'],
+            $page,
+            5
+        );
     }
 
     private static function listOptions(array $filters): array
@@ -117,6 +128,40 @@ class OrderModel extends Model
         );
         $st->execute([$id]);
         return $st->rowCount() === 1;
+    }
+
+    public static function refuse(int $id): bool
+    {
+        $pdo = self::db();
+        $pdo->exec('BEGIN IMMEDIATE');
+        try {
+            $st = $pdo->prepare(
+                "UPDATE orders SET status = 'annulee' WHERE id = ? AND status = 'en_attente' AND deleted_at IS NULL"
+            );
+            $st->execute([$id]);
+            if ($st->rowCount() !== 1) {
+                $pdo->exec('ROLLBACK');
+                return false;
+            }
+
+            $pdo->prepare(
+                'UPDATE products
+                 SET stock_qty = stock_qty + (
+                     SELECT COALESCE(SUM(quantity), 0) FROM order_lines
+                     WHERE order_id = ? AND product_id = products.id
+                 )
+                 WHERE id IN (SELECT product_id FROM order_lines WHERE order_id = ?)'
+            )->execute([$id, $id]);
+            $pdo->exec('COMMIT');
+            return true;
+        } catch (Throwable $e) {
+            try {
+                $pdo->exec('ROLLBACK');
+            } catch (Throwable $rollbackError) {
+                error_log($rollbackError->getMessage());
+            }
+            throw $e;
+        }
     }
 
     /**

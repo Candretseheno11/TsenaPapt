@@ -7,60 +7,81 @@
 	<span class="total-pill"><?= number_format(count($orders), 0, ',', ' ') ?> résultat<?= count($orders) === 1 ? '' : 's' ?></span>
 </div>
 
-<section class="panel list-panel">
-	<form method="get" action="/orders" class="filters-form">
-		<div class="filter-field">
-			<label for="order-status">Statut</label>
-			<select id="order-status" name="status">
-				<option value="">Tous les statuts</option>
-				<?php foreach ($statuses as $value => $label) { ?>
-					<option value="<?= e($value) ?>" <?= $filters['status'] === $value ? 'selected' : '' ?>><?= e($label) ?></option>
-				<?php } ?>
-			</select>
-		</div>
-		<div class="filter-field">
-			<label for="order-sort">Date de création</label>
-			<select id="order-sort" name="sort">
-				<?php foreach ($sorts as $value => $label) { ?>
-					<option value="<?= e($value) ?>" <?= $filters['sort'] === $value ? 'selected' : '' ?>><?= e($label) ?></option>
-				<?php } ?>
-			</select>
-		</div>
-		<div class="filter-actions">
-			<button class="filter-submit" type="submit">Filtrer</button>
-			<a class="filter-reset" href="/orders">Réinitialiser</a>
-		</div>
-	</form>
-	<?php if (!$orders) { ?>
-		<p class="empty-state"><?= $filters['status'] === '' ? 'Aucune commande enregistrée.' : 'Aucune commande ne correspond à ce statut.' ?></p>
-	<?php } else { ?>
-		<div class="table-scroll">
-			<table class="data-table admin-list-table">
-				<thead>
-					<tr><th>Référence</th><th>Client</th><th>Créée par</th><th>Statut</th><th>Date</th><th class="align-right">Total</th><th>Actions</th></tr>
-				</thead>
-				<tbody>
-					<?php foreach ($orders as $order) { ?>
-						<tr>
-							<td><a class="table-action" href="/orders/<?= (int) $order['id'] ?>"><?= e($order['reference']) ?></a></td>
-							<td><?= e($order['customer_name']) ?></td>
-							<td><?= e($order['user_name']) ?></td>
-							<td><span class="status-badge status-<?= e($order['status']) ?>"><?= e(OrderModel::STATUSES[$order['status']] ?? $order['status']) ?></span></td>
-							<td><?= e($order['order_date']) ?></td>
-							<td class="align-right"><?= e(money($order['total_amount'])) ?></td>
-							<td class="table-actions">
-								<a class="table-action" href="/orders/<?= (int) $order['id'] ?>">Détails <span aria-hidden="true">→</span></a>
-								<?php if ($order['status'] === 'en_attente') { ?>
-									<form class="inline-form" method="post" action="/orders/<?= (int) $order['id'] ?>/approve">
-										<?= csrf_field() ?>
-										<button class="table-approve" type="submit" aria-label="Valider la commande <?= e($order['reference']) ?>">Valider</button>
-									</form>
-								<?php } ?>
-							</td>
-						</tr>
-					<?php } ?>
-				</tbody>
-			</table>
-		</div>
-	<?php } ?>
-</section>
+<form method="get" action="/orders" class="filters">
+  <label for="order-status">Statut</label>
+  <select id="order-status" name="status">
+    <option value="">Tous les statuts</option>
+    <?php foreach ($statuses as $value => $label): ?>
+      <option value="<?= e($value) ?>" <?= $filters['status'] === $value ? 'selected' : '' ?>><?= e($label) ?></option>
+    <?php endforeach; ?>
+  </select>
+  <label for="order-sort">Date de création</label>
+  <select id="order-sort" name="sort">
+    <?php foreach ($sorts as $value => $label): ?>
+      <option value="<?= e($value) ?>" <?= $filters['sort'] === $value ? 'selected' : '' ?>><?= e($label) ?></option>
+    <?php endforeach; ?>
+  </select>
+  <button class="button button-dark button-small" type="submit">Filtrer</button>
+  <a class="text-link" href="/orders">Réinitialiser</a>
+</form>
+
+<?php if (!$orders): ?>
+  <div class="empty">
+    <p><?= $filters['status'] === '' ? 'Aucune commande enregistrée.' : 'Aucune commande ne correspond à ce statut.' ?></p>
+  </div>
+<?php else: ?>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Référence</th>
+          <th scope="col">Client</th>
+          <th scope="col">Créée par</th>
+          <th scope="col">Statut</th>
+          <th scope="col">Date</th>
+          <th scope="col" class="num">Total</th>
+          <th scope="col" class="actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <?php foreach ($orders as $order): ?>
+          <tr>
+            <td><a href="/orders/<?= (int) $order['id'] ?>"><?= e($order['reference']) ?></a></td>
+            <td><?= e($order['customer_name']) ?></td>
+            <td><?= e($order['user_name']) ?></td>
+            <td><span class="badge" data-status="<?= e($order['status']) ?>"><?= e(OrderModel::STATUSES[$order['status']] ?? $order['status']) ?></span></td>
+            <td><?= e($order['order_date']) ?></td>
+            <td class="num"><?= e(money($order['total_amount'])) ?></td>
+            <td class="actions">
+              <div class="table-actions">
+                <a class="button button-dark button-small" href="/orders/<?= (int) $order['id'] ?>">Détails</a>
+                <?php if ($order['status'] === 'en_attente'): ?>
+                  <form class="inline-form" method="post" action="/orders/<?= (int) $order['id'] ?>/approve">
+                    <?= csrf_field() ?>
+                    <button class="button button-dark button-small" type="submit" aria-label="Valider la commande <?= e($order['reference']) ?>">Valider</button>
+                  </form>
+                  <form class="inline-form" method="post" action="/orders/<?= (int) $order['id'] ?>/refuse">
+                    <?= csrf_field() ?>
+                    <button class="button button-danger button-small" type="submit" aria-label="Refuser la commande <?= e($order['reference']) ?>">Refuser</button>
+                  </form>
+                <?php endif; ?>
+              </div>
+            </td>
+          </tr>
+        <?php endforeach; ?>
+      </tbody>
+    </table>
+  </div>
+<?php endif; ?>
+
+<?php if ($pagination['pages'] > 1): ?>
+  <nav class="pagination" aria-label="Pagination des commandes">
+    <?php if ($pagination['page'] > 1): ?>
+      <a class="button button-dark button-small" href="/orders?<?= e(http_build_query(array_merge($filters, ['page' => $pagination['page'] - 1]))) ?>">Précédente</a>
+    <?php endif; ?>
+    <span>Page <?= (int) $pagination['page'] ?> sur <?= (int) $pagination['pages'] ?> · <?= (int) $pagination['total'] ?> commandes</span>
+    <?php if ($pagination['page'] < $pagination['pages']): ?>
+      <a class="button button-dark button-small" href="/orders?<?= e(http_build_query(array_merge($filters, ['page' => $pagination['page'] + 1]))) ?>">Suivante</a>
+    <?php endif; ?>
+  </nav>
+<?php endif; ?>

@@ -47,6 +47,7 @@ $router->group('', function (Router $router) {
 	$router->get('/orders/new', [OrderController::class, 'newForm']);
 	$router->post('/orders/new', [OrderController::class, 'create']);
 	$router->post('/orders/@id:[0-9]+/approve', [OrderController::class, 'approve']);
+	$router->post('/orders/@id:[0-9]+/refuse', [OrderController::class, 'refuse']);
 	$router->get('/orders/@id:[0-9]+', [OrderController::class, 'show']);
 
 	$router->get('/customers/new', [CustomerController::class, 'newForm']);
