@@ -1,12 +1,16 @@
-<div class="page-head">
-  <h1>Nouvelle commande</h1>
+<div class="page-heading">
+	<div>
+		<p class="eyebrow">ESPACE PERSONNEL</p>
+		<h1>Nouvelle commande</h1>
+		<p>Sélectionnez les articles et les quantités souhaitées.</p>
+	</div>
 </div>
 
 <?php if ($errors): ?>
   <p class="alert error" role="alert">La commande contient des erreurs, corrigez-les ci-dessous.</p>
 <?php endif; ?>
 
-<form class="form" method="post" action="/orders/new">
+<form class="form role-form" method="post" action="/orders/new">
   <?= csrf_field() ?>
 
   <div class="field">

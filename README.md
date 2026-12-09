@@ -109,3 +109,24 @@ project-root/
 ## Do it!
 That's it! Go build something flipping sweet!
 # flight_binome
+
+## Architecture des espaces par rôle
+
+Les contrôleurs et vues des espaces authentifiés sont séparés par rôle :
+
+```text
+app/
+├── controllers/
+│   ├── AdminController.php
+│   ├── GestionnaireController.php
+│   ├── UserController.php
+│   └── AuthController.php
+└── views/
+    ├── admin/
+    ├── gestionnaire/
+    └── user/
+```
+
+`AuthController` gère l’authentification et les comptes. Les espaces `/admin`,
+`/gestionnaire` et `/utilisateur` sont servis par leur contrôleur dédié;
+`/dashboard` redirige vers l’espace correspondant au rôle connecté.

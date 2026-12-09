@@ -271,6 +271,125 @@ select {
 	padding: 32px 36px 39px;
 }
 
+.role-page {
+	padding-top: 0;
+	padding-bottom: 0;
+	font-size: 15px;
+	line-height: 1.6;
+}
+
+.role-page .data-table {
+	width: 100%;
+	min-width: 640px;
+	border-collapse: collapse;
+	font-size: 12px;
+	text-align: left;
+}
+
+.role-page .data-table th {
+	padding: 11px 12px;
+	border-bottom: 1px solid var(--admin-line);
+	background: #fbfcfa;
+	color: #899187;
+	font-size: 9px;
+	font-weight: 800;
+	letter-spacing: .55px;
+	white-space: nowrap;
+}
+
+.role-page .data-table td {
+	padding: 13px 12px;
+	border-bottom: 1px solid #f0f2ed;
+	color: #626d62;
+	white-space: nowrap;
+}
+
+.role-page .data-table tbody tr:hover {
+	background: #fbfcfa;
+}
+
+.role-page .data-table td strong {
+	color: #344137;
+	font-weight: 700;
+}
+
+.role-page .data-table .table-action {
+	color: var(--admin-green);
+	font-size: 11px;
+	font-weight: 700;
+}
+
+.role-page .data-table .table-action:hover {
+	color: var(--admin-orange);
+}
+
+.role-page .table-actions {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.role-page .table-approve {
+	padding: 6px 9px;
+	border: 1px solid #e7ebe3;
+	border-radius: 6px;
+	background: #fff;
+	color: var(--admin-green);
+	cursor: pointer;
+	font-size: 10px;
+	font-weight: 700;
+}
+
+.role-page .table-approve:hover {
+	border-color: #bac9b6;
+	background: #f5f8f2;
+}
+
+.role-page .admin-list-table {
+	min-width: 680px;
+}
+
+.role-page .admin-list-table td {
+	height: 55px;
+}
+
+.role-page .role-form {
+	width: 100%;
+	max-width: 760px;
+}
+
+.role-page .detail-panel {
+	margin-bottom: 17px;
+}
+
+.role-page .detail-lines {
+	padding-bottom: 6px;
+}
+
+.role-page .detail-lines .table-scroll {
+	margin-top: 12px;
+}
+
+.role-flash {
+	margin: 0 0 15px;
+	padding: 11px 14px;
+	border: 1px solid #e9ece5;
+	border-radius: 8px;
+	font-size: 12px;
+}
+
+.role-flash.success {
+	border-color: #d7e5d2;
+	background: #f0f6ed;
+	color: #49624d;
+}
+
+.role-flash.error {
+	border-color: #eed9c5;
+	background: #fff8f1;
+	color: #94643f;
+}
+
 .admin-footer {
 	display: flex;
 	justify-content: space-between;
