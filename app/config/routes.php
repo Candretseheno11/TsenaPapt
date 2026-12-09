@@ -1,7 +1,9 @@
 <?php
 
-use app\controllers\ApiExampleController;
+use app\controllers\AdminController;
 use app\controllers\AuthController;
+use app\controllers\GestionnaireController;
+use app\controllers\UserController;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
@@ -18,16 +20,21 @@ require_once __DIR__ . '/../models/AuditLogModel.php';
 require_once __DIR__ . '/../controllers/CustomerController.php';
 require_once __DIR__ . '/../controllers/OrderController.php';
 require_once __DIR__ . '/../controllers/ProductController.php';
+require_once __DIR__ . '/../controllers/RoleController.php';
+require_once __DIR__ . '/../controllers/UserController.php';
+require_once __DIR__ . '/../controllers/GestionnaireController.php';
+require_once __DIR__ . '/../controllers/AdminController.php';
 
 $router->group('', function (Router $router) {
 	$router->get('/', [AuthController::class, 'landing']);
 	$router->get('/login', [AuthController::class, 'login']);
 	$router->post('/login', [AuthController::class, 'authenticate']);
 	$router->post('/logout', [AuthController::class, 'logout']);
-	$router->get('/dashboard', [AuthController::class, 'dashboard']);
-	$router->get('/utilisateur', [AuthController::class, 'utilisateur']);
-	$router->get('/gestionnaire', [AuthController::class, 'gestionnaire']);
-	$router->get('/admin', [AuthController::class, 'administrateur']);
+	$router->get('/dashboard', [AuthController::class, 'home']);
+	$router->get('/utilisateur', [UserController::class, 'dashboard']);
+	$router->get('/gestionnaire', [GestionnaireController::class, 'dashboard']);
+	$router->get('/admin', [AdminController::class, 'dashboard']);
+	$router->get('/admin/@type:clients|produits|commandes', [AdminController::class, 'adminList']);
 	$router->get('/users/new', [AuthController::class, 'register']);
 	$router->post('/users/new', [AuthController::class, 'createAccount']);
 
@@ -47,9 +54,4 @@ $router->group('', function (Router $router) {
 	$router->post('/customers/new', [CustomerController::class, 'create']);
 	$router->get('/customers/@id:[0-9]+', [CustomerController::class, 'show']);
 
-	$router->group('/api', function (Router $router) {
-		$router->get('/users', [ApiExampleController::class, 'getUsers']);
-		$router->get('/users/@id:[0-9]+', [ApiExampleController::class, 'getUser']);
-		$router->post('/users/@id:[0-9]+', [ApiExampleController::class, 'updateUser']);
-	});
 }, [SecurityHeadersMiddleware::class]);

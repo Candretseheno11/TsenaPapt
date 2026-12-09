@@ -24,9 +24,10 @@ class RoleAccessService
 	];
 
 	private const HOME_PATHS = [
-		'utilisateur' => '/products',
-		'gestionnaire' => '/products',
-		'administrateur' => '/products',
+		'utilisateur' => '/utilisateur',
+		'gestionnaire' => '/gestionnaire',
+		'administrateur' => '/admin',
+		'administrator' => '/admin',
 	];
 
 	private Engine $app;

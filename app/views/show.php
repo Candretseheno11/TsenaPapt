@@ -1,12 +1,4 @@
-<p><a href="/customers">← Retour à la liste</a></p>
-<h1><?= e($c['name']) ?></h1>
-<dl>
-  <dt>Type</dt><dd><?= e(CustomerModel::TYPES[$c['type']] ?? $c['type']) ?></dd>
-  <dt>E-mail</dt><dd><?= e($c['email'] ?? 'Non renseigné') ?></dd>
-  <dt>Téléphone</dt><dd><?= e($c['phone'] ?? 'Non renseigné') ?></dd>
-  <dt>Adresse</dt><dd><?= e($c['address'] ?? 'Non renseignée') ?></dd>
-  <?php if ($c['notes']): ?><dt>Notes</dt><dd><?= nl2br(e($c['notes'])) ?></dd><?php endif; ?>
-</dl>
+<a class="back-link" href="/admin/clients">← Retour aux clients</a>
 
 <h2>Commandes</h2>
 <p><a href="/orders/new?customer_id=<?= (int) $c['id'] ?>">+ Nouvelle commande pour ce client</a></p>

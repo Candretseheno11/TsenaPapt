@@ -1,5 +1,10 @@
-<div class="page-head">
-  <h1>Toutes les commandes</h1>
+<div class="page-heading list-heading">
+	<div>
+		<p class="eyebrow">SUIVI DES VENTES</p>
+		<h1>Toutes les commandes</h1>
+		<p>Consultez et traitez les commandes de la papeterie.</p>
+	</div>
+	<span class="total-pill"><?= number_format(count($orders), 0, ',', ' ') ?> résultat<?= count($orders) === 1 ? '' : 's' ?></span>
 </div>
 
 <form method="get" action="/orders" class="filters">

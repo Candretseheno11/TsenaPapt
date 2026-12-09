@@ -1,21 +1,11 @@
-<h1>Mes commandes</h1>
-<form method="get" action="/orders" class="filters">
-  <label for="order-status">Statut</label>
-  <select id="order-status" name="status">
-    <option value="">Tous les statuts</option>
-    <?php foreach ($statuses as $value => $label): ?>
-      <option value="<?= e($value) ?>" <?= $filters['status'] === $value ? 'selected' : '' ?>><?= e($label) ?></option>
-    <?php endforeach; ?>
-  </select>
-  <label for="order-sort">Date de création</label>
-  <select id="order-sort" name="sort">
-    <?php foreach ($sorts as $value => $label): ?>
-      <option value="<?= e($value) ?>" <?= $filters['sort'] === $value ? 'selected' : '' ?>><?= e($label) ?></option>
-    <?php endforeach; ?>
-  </select>
-  <button class="button button-dark button-small" type="submit">Filtrer</button>
-  <a class="text-link" href="/orders">Réinitialiser</a>
-</form>
+<div class="page-heading list-heading">
+	<div>
+		<p class="eyebrow">ESPACE PERSONNEL</p>
+		<h1>Mes commandes</h1>
+		<p>Suivez l’état de vos achats et consultez leur détail.</p>
+	</div>
+	<span class="total-pill"><?= number_format(count($orders), 0, ',', ' ') ?> commande<?= count($orders) === 1 ? '' : 's' ?></span>
+</div>
 
 <?php if (!$orders): ?>
   <?php if ($filters['status'] === ''): ?>

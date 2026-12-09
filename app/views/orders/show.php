@@ -1,17 +1,23 @@
-<a class="back-link" href="/products">← Retour aux produits</a>
+<a class="back-link" href="/orders">← Retour aux commandes</a>
 
-<div class="page-head">
-  <h1>Commande <?= e($o['reference']) ?></h1>
+<div class="page-heading">
+	<div>
+		<p class="eyebrow">SUIVI DES VENTES</p>
+		<h1>Commande <?= e($o['reference']) ?></h1>
+		<p><?= e($o['customer_name']) ?> · <?= e($o['order_date']) ?></p>
+	</div>
+	<span class="status-badge status-<?= e($o['status']) ?>"><?= e(OrderModel::STATUSES[$o['status']] ?? $o['status']) ?></span>
 </div>
 
-<dl class="details">
-  <dt>Client</dt><dd><?= e($o['customer_name']) ?></dd>
-  <dt>Statut</dt>
-  <dd><span class="badge" data-status="<?= e($o['status']) ?>"><?= e(OrderModel::STATUSES[$o['status']] ?? $o['status']) ?></span></dd>
-  <dt>Date</dt><dd><?= e($o['order_date']) ?></dd>
-  <dt>Total</dt><dd class="total"><?= e(money($o['total_amount'])) ?></dd>
-  <?php if ($o['note']): ?><dt>Note</dt><dd><?= nl2br(e($o['note'])) ?></dd><?php endif; ?>
-</dl>
+<section class="panel detail-panel">
+	<dl class="details">
+		<dt>Client</dt><dd><?= e($o['customer_name']) ?></dd>
+		<dt>Statut</dt><dd><span class="status-badge status-<?= e($o['status']) ?>"><?= e(OrderModel::STATUSES[$o['status']] ?? $o['status']) ?></span></dd>
+		<dt>Date</dt><dd><?= e($o['order_date']) ?></dd>
+		<dt>Total</dt><dd class="total"><?= e(money($o['total_amount'])) ?></dd>
+		<?php if ($o['note']) { ?><dt>Note</dt><dd><?= nl2br(e($o['note'])) ?></dd><?php } ?>
+	</dl>
+</section>
 
 <div class="section-head">
   <h2>Produits commandés</h2>

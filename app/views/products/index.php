@@ -1,7 +1,11 @@
-<h1>Produits</h1>
-<?php if (current_user()['role'] !== 'utilisateur'): ?>
-  <p><a href="/products/new">+ Ajouter un produit</a></p>
-<?php endif; ?>
+<div class="page-heading list-heading">
+	<div>
+		<p class="eyebrow">CATALOGUE TSENAPAPT</p>
+		<h1>Produits</h1>
+		<p>Recherchez les références et vérifiez les disponibilités.</p>
+	</div>
+	<span class="total-pill"><?= number_format(count($products), 0, ',', ' ') ?> résultat<?= count($products) === 1 ? '' : 's' ?></span>
+</div>
 
 <form class="filters" method="get" action="/products">
   <label>Recherche
