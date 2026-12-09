@@ -15,6 +15,18 @@
 
 <div class="section-head">
   <h2>Produits commandés</h2>
+  <?php if ($canManage && $o['status'] === 'en_attente'): ?>
+    <div class="table-actions">
+      <form class="inline-form" method="post" action="/orders/<?= (int) $o['id'] ?>/approve">
+        <?= csrf_field() ?>
+        <button class="button button-dark button-small" type="submit">Valider la commande</button>
+      </form>
+      <form class="inline-form" method="post" action="/orders/<?= (int) $o['id'] ?>/refuse">
+        <?= csrf_field() ?>
+        <button class="button button-danger button-small" type="submit">Refuser la commande</button>
+      </form>
+    </div>
+  <?php endif; ?>
 </div>
 
 <div class="table-wrap">

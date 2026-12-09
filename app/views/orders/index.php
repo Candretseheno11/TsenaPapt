@@ -48,19 +48,35 @@
             <td><?= e($order['order_date']) ?></td>
             <td class="num"><?= e(money($order['total_amount'])) ?></td>
             <td class="actions">
-              <a class="button button-dark button-small" href="/orders/<?= (int) $order['id'] ?>">Détails</a>
-              <?php if ($order['status'] === 'en_attente'): ?>
-                <form class="inline-form" method="post" action="/orders/<?= (int) $order['id'] ?>/approve">
-                  <?= csrf_field() ?>
-                  <button class="button button-dark button-small" type="submit" aria-label="Valider la commande <?= e($order['reference']) ?>">Valider</button>
-                </form>
-              <?php else: ?>
-                —
-              <?php endif; ?>
+              <div class="table-actions">
+                <a class="button button-dark button-small" href="/orders/<?= (int) $order['id'] ?>">Détails</a>
+                <?php if ($order['status'] === 'en_attente'): ?>
+                  <form class="inline-form" method="post" action="/orders/<?= (int) $order['id'] ?>/approve">
+                    <?= csrf_field() ?>
+                    <button class="button button-dark button-small" type="submit" aria-label="Valider la commande <?= e($order['reference']) ?>">Valider</button>
+                  </form>
+                  <form class="inline-form" method="post" action="/orders/<?= (int) $order['id'] ?>/refuse">
+                    <?= csrf_field() ?>
+                    <button class="button button-danger button-small" type="submit" aria-label="Refuser la commande <?= e($order['reference']) ?>">Refuser</button>
+                  </form>
+                <?php endif; ?>
+              </div>
             </td>
           </tr>
         <?php endforeach; ?>
       </tbody>
     </table>
   </div>
+<?php endif; ?>
+
+<?php if ($pagination['pages'] > 1): ?>
+  <nav class="pagination" aria-label="Pagination des commandes">
+    <?php if ($pagination['page'] > 1): ?>
+      <a class="button button-dark button-small" href="/orders?<?= e(http_build_query(array_merge($filters, ['page' => $pagination['page'] - 1]))) ?>">Précédente</a>
+    <?php endif; ?>
+    <span>Page <?= (int) $pagination['page'] ?> sur <?= (int) $pagination['pages'] ?> · <?= (int) $pagination['total'] ?> commandes</span>
+    <?php if ($pagination['page'] < $pagination['pages']): ?>
+      <a class="button button-dark button-small" href="/orders?<?= e(http_build_query(array_merge($filters, ['page' => $pagination['page'] + 1]))) ?>">Suivante</a>
+    <?php endif; ?>
+  </nav>
 <?php endif; ?>
