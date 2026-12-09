@@ -28,7 +28,6 @@
 			</div>
 
 			<div class="nav-actions">
-				<a class="nav-login" href="/login">Connexion</a>
 				<a class="button button-small button-dark" href="/login">Se connecter</a>
 			</div>
 		</nav>

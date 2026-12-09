@@ -65,7 +65,7 @@ class AuthController
 			$this->rememberUser((int) $user['id']);
 		}
 		$this->setSessionUser($user);
-		$this->app->redirect('/products');
+		$this->app->redirect($this->app->roleAccess()->homePath((string) $user['role']));
 	}
 
 	public function register(): void
@@ -75,16 +75,13 @@ class AuthController
 		}
 
 		$user = $this->currentUser();
-		$this->render(
-			'register',
-			'Créer un compte utilisateur',
-			'Créez un accès à la papeterie.',
-			[
-				'user' => $user,
-				'canChooseRole' => $user !== null && $user['role'] === 'administrateur',
-				'customers' => $this->auth->findCustomersWithoutUser(),
-			]
-		);
+		page('users/new', [
+			'user' => $user,
+			'canChooseRole' => $user !== null && $user['role'] === 'administrateur',
+			'customers' => $this->auth->findCustomersWithoutUser(),
+			'csrfToken' => $this->csrfToken(),
+			'flash' => $this->takeFlash(),
+		], 'Créer un compte utilisateur');
 	}
 
 	public function createAccount(): void
@@ -254,41 +251,6 @@ class AuthController
 		$this->redirectWithMessage('/login', 'Votre mot de passe a été modifié. Vous pouvez vous connecter.', 'success');
 	}
 
-	public function dashboard(): void
-	{
-		$user = $this->currentUser();
-		if ($user === null) {
-			$this->app->redirect('/login');
-			return;
-		}
-
-		$this->app->redirect($this->app->roleAccess()->homePath($user['role']));
-	}
-
-	public function roleDashboard(): void
-	{
-		if ($this->currentUser() === null) {
-			$this->app->redirect('/login');
-			return;
-		}
-		$this->app->redirect('/products');
-	}
-
-	public function utilisateur(): void
-	{
-		$this->roleDashboard();
-	}
-
-	public function gestionnaire(): void
-	{
-		$this->roleDashboard();
-	}
-
-	public function administrateur(): void
-	{
-		$this->roleDashboard();
-	}
-
 	public function logout(): void
 	{
 		if (!$this->hasValidCsrfToken()) {
@@ -448,7 +410,9 @@ class AuthController
 		}
 
 		$user = $this->currentUser();
-		$this->app->redirect($user === null ? '/login' : '/products');
+		$this->app->redirect(
+			$user === null ? '/login' : $this->app->roleAccess()->homePath($user['role'])
+		);
 		return true;
 	}
 
@@ -510,4 +474,5 @@ class AuthController
 	{
 		return preg_match('/\A[a-f0-9]{64}\z/', $token) === 1;
 	}
+
 }
