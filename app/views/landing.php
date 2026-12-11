@@ -29,6 +29,7 @@
 
 			<div class="nav-actions">
 				<a class="button button-small button-dark" href="/login">Se connecter</a>
+				<a class="button button-small button-primary" href="/register">S’inscrire</a>
 			</div>
 		</nav>
 	</header>
@@ -41,6 +42,7 @@
 				<p class="hero-description">Fournitures, essentiels du bureau et petites trouvailles : tout ce qu’il faut pour écrire, créer et s’organiser au quotidien.</p>
 				<div class="hero-actions">
 					<a class="button button-primary" href="/login">Découvrir la boutique <span aria-hidden="true">→</span></a>
+					<a class="button button-dark" href="/register">Créer un compte</a>
 					<a class="text-link" href="#selection">Explorer la sélection</a>
 				</div>
 				<div class="social-proof">
@@ -102,7 +104,7 @@
 					<div class="product-info"><div><h3>Organisation</h3><p>Un peu d’ordre, beaucoup d’espace mental.</p></div></div>
 				</article>
 			</div>
-			<div class="selection-cta"><p>Envie de découvrir la boutique ?</p><a class="button button-dark" href="/login">Se connecter</a></div>
+			<div class="selection-cta"><p>Envie de découvrir la boutique ?</p><a class="button button-dark" href="/login">Se connecter</a><a class="button button-primary" href="/register">S’inscrire</a></div>
 		</section>
 
 		<section class="promise-section" id="engagements">
@@ -116,7 +118,7 @@
 
 		<section class="closing container">
 			<div><p class="section-kicker">UNE PAGE VOUS ATTEND</p><h2>Et si on commençait<br><span>par une bonne idée ?</span></h2></div>
-			<a class="button button-primary" href="/login">Se connecter <span aria-hidden="true">→</span></a>
+			<div class="hero-actions"><a class="button button-primary" href="/register">Créer mon compte <span aria-hidden="true">→</span></a><a class="text-link" href="/login">Déjà inscrit ? Se connecter</a></div>
 		</section>
 	</main>
 
@@ -124,7 +126,7 @@
 		<div class="container footer-inner">
 			<a class="brand footer-brand" href="/"><span class="brand-icon" aria-hidden="true">T</span><span>tsena<span class="brand-light">papt</span></span></a>
 			<p>Les petites choses qui font les grandes idées.</p>
-			<div><a href="/login">Connexion</a></div>
+			<div><a href="/login">Connexion</a> · <a href="/register">Inscription</a></div>
 			<span class="copyright">© <?= date('Y') ?> TsenaPapt</span>
 		</div>
 	</footer>

@@ -45,6 +45,60 @@ class AuthController
 		$this->render('login', 'Bienvenue', 'Connectez-vous pour accéder à votre espace.');
 	}
 
+	public function publicRegistration(): void
+	{
+		if ($this->redirectIfAuthenticated() === true) {
+			return;
+		}
+
+		$this->render('register', 'Créer un compte', 'Rejoignez TsenaPapt pour accéder à votre espace.');
+	}
+
+	public function createPublicAccount(): void
+	{
+		if (!$this->hasValidCsrfToken()) {
+			$this->redirectWithMessage('/register', 'La session a expiré. Veuillez réessayer.', 'error');
+			return;
+		}
+
+		$name = trim((string) ($_POST['name'] ?? ''));
+		$email = strtolower(trim((string) ($_POST['email'] ?? '')));
+		$password = (string) ($_POST['password'] ?? '');
+		$confirmation = (string) ($_POST['password_confirmation'] ?? '');
+		if (mb_strlen($name) < 2 || mb_strlen($name) > 120) {
+			$this->redirectWithMessage('/register', 'Le nom doit contenir entre 2 et 120 caractères.', 'error');
+			return;
+		}
+		if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+			$this->redirectWithMessage('/register', 'Veuillez saisir une adresse e-mail valide.', 'error');
+			return;
+		}
+		if (strlen($password) < 8 || strlen($password) > 72) {
+			$this->redirectWithMessage('/register', 'Le mot de passe doit contenir entre 8 et 72 caractères.', 'error');
+			return;
+		}
+		if ($password !== $confirmation) {
+			$this->redirectWithMessage('/register', 'Les deux mots de passe ne correspondent pas.', 'error');
+			return;
+		}
+		if ($this->auth->findUserByEmail($email) !== null) {
+			$this->redirectWithMessage('/register', 'Un compte existe déjà avec cette adresse e-mail.', 'error');
+			return;
+		}
+
+		try {
+			$this->auth->createUser($name, $email, password_hash($password, PASSWORD_DEFAULT));
+		} catch (PDOException $exception) {
+			if ($exception->getCode() !== '23000') {
+				throw $exception;
+			}
+			$this->redirectWithMessage('/register', 'Un compte existe déjà avec cette adresse e-mail.', 'error');
+			return;
+		}
+
+		$this->redirectWithMessage('/login', 'Votre compte a été créé. Vous pouvez maintenant vous connecter.', 'success');
+	}
+
 	public function authenticate(): void
 	{
 		if (!$this->hasValidCsrfToken()) {
