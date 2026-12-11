@@ -11,6 +11,8 @@ $navItems = [
 	['key' => 'utilisateurs', 'href' => '/admin/utilisateurs', 'label' => 'Utilisateurs', 'icon' => '◌'],
 	['key' => 'catalogue', 'href' => '/products', 'label' => 'Catalogue', 'icon' => '▤'],
 	['key' => 'nouveau-client', 'href' => '/customers/new', 'label' => 'Nouveau client', 'icon' => '+'],
+	['key' => 'comptes', 'href' => '/users/new', 'label' => 'Créer un compte', 'icon' => '◉'],
+	['key' => 'profile', 'href' => '/profile', 'label' => 'Mon profil', 'icon' => '●'],
 ];
 ?>
 <!doctype html>
