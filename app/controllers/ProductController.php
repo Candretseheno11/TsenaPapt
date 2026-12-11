@@ -8,6 +8,11 @@ class ProductController
 			return;
 		}
 
+		$pageNumber = pagination_page();
+		if ($pageNumber === null) {
+			return;
+		}
+
 		$filters = [
 			'q' => trim((string) ($_GET['q'] ?? '')),
 			'category_id' => (string) ($_GET['category_id'] ?? ''),

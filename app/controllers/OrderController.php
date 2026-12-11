@@ -11,6 +11,7 @@ class OrderController
             if (!Flight::roleAccess()->authorize('orders.view')) return;
             $filters = self::listFiltersFromRequest();
             if ($filters === null) return;
+            $results = OrderModel::forUser((int) $user['id'], $filters, $filters['page']);
             page('orders/customer-index', [
                 'orders' => OrderModel::forUser((int) $user['id'], $filters, $page),
                 'filters' => $filters,
@@ -23,6 +24,7 @@ class OrderController
         if (!Flight::roleAccess()->authorize('orders.approve')) return;
         $filters = self::listFiltersFromRequest();
         if ($filters === null) return;
+        $results = OrderModel::allForStaff($filters, $filters['page']);
         page('orders/index', [
             'orders' => OrderModel::allForStaff($filters, $page),
             'filters' => $filters,
@@ -46,7 +48,10 @@ class OrderController
             return null;
         }
 
-        return ['status' => $status, 'sort' => $sort];
+        $page = pagination_page();
+        if ($page === null) return null;
+
+        return ['status' => $status, 'sort' => $sort, 'page' => $page];
     }
 
     private static function form(array $old, array $errors): void
@@ -124,7 +129,11 @@ class OrderController
             : OrderModel::find((int) $id);
         if (!$o) { Flight::notFound(); return; }
 
-        page('orders/show', ['o' => $o, 'lines' => OrderModel::lines((int) $id)], $o['reference']);
+        page('orders/show', [
+            'o' => $o,
+            'lines' => OrderModel::lines((int) $id),
+            'canManage' => $user !== null && in_array($user['role'], ['gestionnaire', 'administrateur'], true),
+        ], $o['reference']);
     }
 
     public static function approve($id): void

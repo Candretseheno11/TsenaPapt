@@ -34,23 +34,41 @@
 	</dl>
 </section>
 
-<section class="panel recent-panel detail-lines">
-	<div class="panel-heading">
-		<div><p class="eyebrow">DÉTAIL DE LA COMMANDE</p><h2>Produits commandés</h2></div>
-	</div>
-	<div class="table-scroll">
-		<table class="data-table">
-			<thead><tr><th>Produit</th><th class="align-right">Quantité</th><th class="align-right">Prix unitaire</th><th class="align-right">Total</th></tr></thead>
-			<tbody>
-				<?php foreach ($lines as $line) { ?>
-					<tr>
-						<td><strong><?= e($line['name']) ?></strong></td>
-						<td class="align-right"><?= (int) $line['quantity'] ?></td>
-						<td class="align-right"><?= e(money($line['unit_price'])) ?></td>
-						<td class="align-right"><?= e(money($line['line_total'])) ?></td>
-					</tr>
-				<?php } ?>
-			</tbody>
-		</table>
-	</div>
-</section>
+<div class="section-head">
+  <h2>Produits commandés</h2>
+  <?php if ($canManage && $o['status'] === 'en_attente'): ?>
+    <div class="table-actions">
+      <form class="inline-form" method="post" action="/orders/<?= (int) $o['id'] ?>/approve">
+        <?= csrf_field() ?>
+        <button class="button button-dark button-small" type="submit">Valider la commande</button>
+      </form>
+      <form class="inline-form" method="post" action="/orders/<?= (int) $o['id'] ?>/refuse">
+        <?= csrf_field() ?>
+        <button class="button button-danger button-small" type="submit">Refuser la commande</button>
+      </form>
+    </div>
+  <?php endif; ?>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Produit</th>
+        <th scope="col" class="num">Quantité</th>
+        <th scope="col" class="num">Prix unitaire</th>
+        <th scope="col" class="num">Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      <?php foreach ($lines as $line): ?>
+        <tr>
+          <td><?= e($line['name']) ?></td>
+          <td class="num"><?= (int) $line['quantity'] ?></td>
+          <td class="num"><?= e(money($line['unit_price'])) ?></td>
+          <td class="num"><?= e(money($line['line_total'])) ?></td>
+        </tr>
+      <?php endforeach; ?>
+    </tbody>
+  </table>
+</div>
