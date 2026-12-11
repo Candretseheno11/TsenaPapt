@@ -71,12 +71,55 @@ class AuthModel
 
 		$this->db->exec(
 			'CREATE TABLE IF NOT EXISTS password_resets (
-				email VARCHAR(255) PRIMARY KEY COLLATE NOCASE,
-				token_hash VARCHAR(64) NOT NULL,
-				expires_at INTEGER NOT NULL
+				id INTEGER PRIMARY KEY AUTOINCREMENT,
+				user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+				token_hash VARCHAR(64) NOT NULL UNIQUE,
+				expires_at TEXT NOT NULL,
+				used_at TEXT,
+				created_at TEXT NOT NULL DEFAULT (datetime(\'now\'))
 			)'
 		);
+		$passwordResetColumns = $this->db->query('PRAGMA table_info(password_resets)')->fetchAll(PDO::FETCH_ASSOC);
+		$hasResetUserId = false;
+		foreach ($passwordResetColumns as $column) {
+			if ($column['name'] === 'user_id') {
+				$hasResetUserId = true;
+				break;
+			}
+		}
+		if ($hasResetUserId === false) {
+			$this->db->exec('ALTER TABLE password_resets RENAME TO password_resets_legacy');
+			$this->db->exec(
+				'CREATE TABLE password_resets (
+					id INTEGER PRIMARY KEY AUTOINCREMENT,
+					user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+					token_hash VARCHAR(64) NOT NULL UNIQUE,
+					expires_at TEXT NOT NULL,
+					used_at TEXT,
+					created_at TEXT NOT NULL DEFAULT (datetime(\'now\'))
+				)'
+			);
+			$this->db->runQuery(
+				'INSERT INTO password_resets (user_id, token_hash, expires_at)
+				 SELECT users.id, password_resets_legacy.token_hash,
+				        datetime(password_resets_legacy.expires_at, \'unixepoch\')
+				 FROM password_resets_legacy
+				 JOIN users ON users.email = password_resets_legacy.email'
+			);
+			$this->db->exec('DROP TABLE password_resets_legacy');
+		}
 		$this->db->exec('CREATE INDEX IF NOT EXISTS password_resets_token_idx ON password_resets (token_hash)');
+		$this->db->exec(
+			'CREATE TABLE IF NOT EXISTS password_reset_requests (
+				id INTEGER PRIMARY KEY AUTOINCREMENT,
+				email_hash VARCHAR(64) NOT NULL,
+				requested_at INTEGER NOT NULL
+			)'
+		);
+		$this->db->exec(
+			'CREATE INDEX IF NOT EXISTS password_reset_requests_email_time_idx '
+			. 'ON password_reset_requests (email_hash, requested_at)'
+		);
 		$this->db->exec(
 			'CREATE TABLE IF NOT EXISTS remember_tokens (
 				selector VARCHAR(32) PRIMARY KEY,
@@ -194,8 +237,8 @@ class AuthModel
 		$this->db->beginTransaction();
 
 		$statement = $this->db->runQuery(
-			'SELECT email FROM password_resets WHERE token_hash = ? AND expires_at > ?',
-			[$tokenHash, time()]
+			'SELECT user_id FROM password_resets WHERE token_hash = ? AND expires_at > datetime(\'now\') AND used_at IS NULL',
+			[$tokenHash]
 		);
 		$reset = $statement->fetch(PDO::FETCH_ASSOC);
 
@@ -204,37 +247,76 @@ class AuthModel
 			return false;
 		}
 
-		$this->db->runQuery(
-			'UPDATE users SET password_hash = ? WHERE email = ?',
-			[$passwordHash, $reset['email']]
+		$userId = (int) $reset['user_id'];
+		$claimed = $this->db->runQuery(
+			'UPDATE password_resets SET used_at = datetime(\'now\')
+			 WHERE token_hash = ? AND expires_at > datetime(\'now\') AND used_at IS NULL',
+			[$tokenHash]
 		);
-		$this->db->runQuery(
-			'DELETE FROM remember_tokens WHERE user_id = (SELECT id FROM users WHERE email = ?)',
-			[$reset['email']]
+		if ($claimed->rowCount() !== 1) {
+			$this->db->rollBack();
+			return false;
+		}
+
+		$updated = $this->db->runQuery(
+			'UPDATE users SET password_hash = ? WHERE id = ? AND is_active = 1',
+			[$passwordHash, $userId]
 		);
-		$this->db->runQuery('DELETE FROM password_resets WHERE email = ?', [$reset['email']]);
+		if ($updated->rowCount() !== 1) {
+			$this->db->rollBack();
+			return false;
+		}
+
+		$this->db->runQuery('DELETE FROM remember_tokens WHERE user_id = ?', [$userId]);
+		$this->db->runQuery(
+			'DELETE FROM password_resets WHERE user_id = ? AND token_hash <> ?',
+			[$userId, $tokenHash]
+		);
 		$this->db->commit();
 
 		return true;
 	}
 
-	public function savePasswordReset(string $email, string $tokenHash, int $expiresAt): void
+	public function savePasswordReset(int $userId, string $tokenHash, int $expiresAt): void
 	{
-		$this->db->runQuery('DELETE FROM password_resets WHERE email = ?', [$email]);
+		$this->db->runQuery('DELETE FROM password_resets WHERE user_id = ?', [$userId]);
 		$this->db->runQuery(
-			'INSERT INTO password_resets (email, token_hash, expires_at) VALUES (?, ?, ?)',
-			[$email, $tokenHash, $expiresAt]
+			'INSERT INTO password_resets (user_id, token_hash, expires_at) VALUES (?, ?, ?)',
+			[$userId, $tokenHash, gmdate('Y-m-d H:i:s', $expiresAt)]
 		);
 	}
 
 	public function hasValidPasswordReset(string $tokenHash): bool
 	{
 		$statement = $this->db->runQuery(
-			'SELECT 1 FROM password_resets WHERE token_hash = ? AND expires_at > ?',
-			[$tokenHash, time()]
+			'SELECT 1 FROM password_resets
+			 WHERE token_hash = ? AND expires_at > datetime(\'now\') AND used_at IS NULL',
+			[$tokenHash]
 		);
 
 		return $statement->fetchColumn() !== false;
+	}
+
+	public function recordPasswordResetRequest(string $emailHash, int $requestedAt, int $limit, int $window): bool
+	{
+		$this->db->beginTransaction();
+		$this->db->runQuery('DELETE FROM password_reset_requests WHERE requested_at <= ?', [$requestedAt - $window]);
+		$statement = $this->db->runQuery(
+			'SELECT COUNT(*) FROM password_reset_requests WHERE email_hash = ? AND requested_at > ?',
+			[$emailHash, $requestedAt - $window]
+		);
+		if ((int) $statement->fetchColumn() >= $limit) {
+			$this->db->commit();
+			return false;
+		}
+
+		$this->db->runQuery(
+			'INSERT INTO password_reset_requests (email_hash, requested_at) VALUES (?, ?)',
+			[$emailHash, $requestedAt]
+		);
+		$this->db->commit();
+
+		return true;
 	}
 
 	public function saveRememberToken(int $userId, string $selector, string $tokenHash, int $expiresAt): void

@@ -37,6 +37,13 @@ CREATE TABLE password_resets (
   created_at  TEXT    NOT NULL DEFAULT (datetime('now'))
 );
 
+-- Limitation des demandes de réinitialisation par adresse (empreinte SHA-256)
+CREATE TABLE password_reset_requests (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  email_hash   TEXT    NOT NULL,
+  requested_at INTEGER NOT NULL
+);
+
 -- ---------------------------------------------------------------------
 -- CUSTOMERS : clients (suppression logique via deleted_at)
 -- ---------------------------------------------------------------------
@@ -149,6 +156,7 @@ CREATE INDEX ix_order_lines_product   ON order_lines(product_id);
 CREATE INDEX ix_audit_created         ON audit_logs(created_at);
 CREATE INDEX ix_audit_entity          ON audit_logs(entity, entity_id);
 CREATE INDEX ix_pwreset_user          ON password_resets(user_id);
+CREATE INDEX ix_pwreset_request_email_time ON password_reset_requests(email_hash, requested_at);
 
 -- ---------------------------------------------------------------------
 -- TRIGGERS : updated_at automatique (si le code ne le fixe pas lui-même)

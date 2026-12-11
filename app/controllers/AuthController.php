@@ -10,6 +10,9 @@ class AuthController
 {
 	private const REMEMBER_COOKIE = 'tsenapapt_remember';
 	private const REMEMBER_DURATION = 2592000;
+	private const PASSWORD_RESET_DURATION = 3600;
+	private const PASSWORD_RESET_REQUEST_LIMIT = 3;
+	private const PASSWORD_RESET_REQUEST_WINDOW = 3600;
 
 	protected Engine $app;
 	protected AuthModel $auth;
@@ -168,7 +171,12 @@ class AuthController
 
 	public function forgotPassword(): void
 	{
-		$this->render('forgot-password', 'Mot de passe oublié ?', 'Nous vous enverrons un lien de réinitialisation.');
+		$this->render(
+			'forgot-password',
+			'Mot de passe oublié ?',
+			'Nous vous enverrons un lien de réinitialisation.',
+			['hasMailPreview' => !empty($_SESSION['password_reset_preview_id'])]
+		);
 	}
 
 	public function sendPasswordReset(): void
@@ -178,24 +186,42 @@ class AuthController
 			return;
 		}
 
+		unset($_SESSION['password_reset_preview_id']);
 		$email = strtolower(trim((string) ($_POST['email'] ?? '')));
 		if (filter_var($email, FILTER_VALIDATE_EMAIL) !== false) {
-			$user = $this->auth->findUserByEmail($email);
+			$withinLimit = $this->auth->recordPasswordResetRequest(
+				hash('sha256', $email),
+				time(),
+				self::PASSWORD_RESET_REQUEST_LIMIT,
+				self::PASSWORD_RESET_REQUEST_WINDOW
+			);
+			$user = $withinLimit ? $this->auth->findUserByEmail($email) : null;
 			if ($user !== null) {
 				$token = bin2hex(random_bytes(32));
-				$this->auth->savePasswordReset($email, hash('sha256', $token), time() + 3600);
+				$previewId = bin2hex(random_bytes(16));
+				$this->auth->savePasswordReset(
+					(int) $user['id'],
+					hash('sha256', $token),
+					time() + self::PASSWORD_RESET_DURATION
+				);
 
-				$appUrl = rtrim((string) $this->app->get('app_url'), '/');
-				$resetUrl = $appUrl . '/reset-password/' . rawurlencode($token);
-				$subject = mb_encode_mimeheader('Réinitialisation du mot de passe', 'UTF-8');
-				$message = "Bonjour,\n\nPour choisir un nouveau mot de passe, ouvrez ce lien (valable une heure) :\n"
-					. $resetUrl
-					. "\n\nSi vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail.";
-				$headers = "From: " . $this->app->get('mail_from') . "\r\n"
-					. "Content-Type: text/plain; charset=UTF-8";
-
-				if (mail($email, $subject, $message, $headers) !== true) {
-					error_log('Unable to send a password reset email.');
+				$resetUrl = rtrim((string) $this->app->get('app_url'), '/')
+					. '/reset-password/' . rawurlencode($token);
+				$mailEntry = json_encode([
+					'preview_id' => $previewId,
+					'date' => gmdate(DATE_ATOM),
+					'to' => $email,
+					'subject' => 'Réinitialisation du mot de passe',
+					'reset_url' => $resetUrl,
+					'body' => "Bonjour,\n\nPour choisir un nouveau mot de passe, ouvrez ce lien (valable une heure) :\n"
+						. $resetUrl
+						. "\n\nSi vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail.",
+				], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+				$logPath = dirname(__DIR__, 2) . '/mail.log';
+				if ($mailEntry === false || file_put_contents($logPath, $mailEntry . PHP_EOL, FILE_APPEND | LOCK_EX) === false) {
+					error_log('Unable to write the password reset email to mail.log.');
+				} else {
+					$_SESSION['password_reset_preview_id'] = $previewId;
 				}
 			}
 		}
@@ -204,6 +230,56 @@ class AuthController
 			'/forgot-password',
 			'Si un compte correspond à cette adresse, un lien de réinitialisation vient de lui être envoyé.',
 			'success'
+		);
+	}
+
+	public function mailPreview(): void
+	{
+		$previewId = (string) ($_SESSION['password_reset_preview_id'] ?? '');
+		if (preg_match('/\A[a-f0-9]{32}\z/', $previewId) !== 1) {
+			$this->redirectWithMessage('/forgot-password', 'Aucun e-mail de réinitialisation récent n’est disponible.', 'error');
+			return;
+		}
+
+		$logPath = dirname(__DIR__, 2) . '/mail.log';
+		$lines = is_file($logPath) ? file($logPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) : false;
+		$mail = null;
+		if ($lines !== false) {
+			foreach (array_reverse($lines) as $line) {
+				$entry = json_decode($line, true);
+				if (\is_array($entry) && isset($entry['preview_id']) && hash_equals($previewId, (string) $entry['preview_id'])) {
+					$mail = $entry;
+					break;
+				}
+			}
+		}
+
+		$resetUrl = \is_array($mail) ? (string) ($mail['reset_url'] ?? '') : '';
+		$resetPath = parse_url($resetUrl, PHP_URL_PATH);
+		if (!\is_array($mail) || filter_var($resetUrl, FILTER_VALIDATE_URL) === false
+			|| !\is_string($resetPath) || preg_match('#/reset-password/([a-f0-9]{64})\z#', $resetPath, $matches) !== 1
+			|| !$this->auth->hasValidPasswordReset(hash('sha256', $matches[1]))) {
+			unset($_SESSION['password_reset_preview_id']);
+			$this->redirectWithMessage('/forgot-password', 'Cet e-mail de réinitialisation a expiré ou n’est plus disponible.', 'error');
+			return;
+		}
+
+		$bodyParts = explode($resetUrl, (string) ($mail['body'] ?? ''), 2);
+		$this->render(
+			'mail-preview',
+			'Votre e-mail de réinitialisation',
+			'Envoi simulé : aperçu du dernier message généré pour cette demande.',
+			[
+				'mailPreview' => [
+					'to' => (string) ($mail['to'] ?? ''),
+					'subject' => (string) ($mail['subject'] ?? ''),
+					'date' => (string) ($mail['date'] ?? ''),
+					'resetUrl' => $resetUrl,
+					'resetPath' => $resetPath,
+					'bodyBefore' => $bodyParts[0] ?? '',
+					'bodyAfter' => $bodyParts[1] ?? '',
+				],
+			]
 		);
 	}
 
@@ -248,7 +324,10 @@ class AuthController
 			return;
 		}
 
-		$this->redirectWithMessage('/login', 'Votre mot de passe a été modifié. Vous pouvez vous connecter.', 'success');
+		$this->forgetRememberedSession();
+		$_SESSION = [];
+		session_regenerate_id(true);
+		$this->redirectWithMessage('/login', 'Votre mot de passe a été modifié. Reconnectez-vous avec le nouveau mot de passe.', 'success');
 	}
 
 	public function logout(): void

@@ -68,6 +68,7 @@ $escape = static function ($value): string {
 							</label>
 							<button class="primary-button" type="submit">Se connecter <span aria-hidden="true">→</span></button>
 						</form>
+						<p class="form-switch"><a href="/forgot-password">Mot de passe oublié?</a></p>
 					<?php } elseif ($page === 'register') { ?>
 						<form method="post" action="/users/new">
 							<input type="hidden" name="_csrf" value="<?= $escape($csrfToken) ?>">
@@ -111,7 +112,27 @@ $escape = static function ($value): string {
 							<input id="email" name="email" type="email" autocomplete="email" placeholder="vous@exemple.com" required>
 							<button class="primary-button" type="submit">Envoyer le lien <span aria-hidden="true">→</span></button>
 						</form>
+						<?php if (!empty($hasMailPreview)) { ?>
+							<p class="form-switch"><a href="/mail-preview">Voir mon e-mail</a></p>
+						<?php } ?>
 						<p class="form-switch"><a href="/login">← Retour à la connexion</a></p>
+					<?php } elseif ($page === 'mail-preview') { ?>
+						<article class="mail-preview" aria-label="Aperçu de l’e-mail">
+							<div class="mail-preview-meta">
+								<p><span>À</span><?= $escape($mailPreview['to']) ?></p>
+								<p><span>Objet</span><?= $escape($mailPreview['subject']) ?></p>
+								<p><span>Envoyé</span><?= $escape($mailPreview['date']) ?></p>
+							</div>
+							<div class="mail-preview-body">
+								<p><?= nl2br($escape(trim($mailPreview['bodyBefore']))) ?></p>
+								<a class="mail-reset-link" href="<?= $escape($mailPreview['resetPath']) ?>">
+									<span>Réinitialiser mon mot de passe</span>
+									<small><?= $escape($mailPreview['resetUrl']) ?></small>
+								</a>
+								<p><?= nl2br($escape(trim($mailPreview['bodyAfter']))) ?></p>
+							</div>
+						</article>
+						<p class="form-switch"><a href="/forgot-password">← Retour à la demande</a></p>
 					<?php } elseif ($page === 'reset-password') { ?>
 						<form method="post" action="/reset-password/<?= $escape($resetToken) ?>">
 							<input type="hidden" name="_csrf" value="<?= $escape($csrfToken) ?>">

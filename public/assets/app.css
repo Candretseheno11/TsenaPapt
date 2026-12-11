@@ -63,6 +63,323 @@
 	line-height: 1.2;
 }
 
+.page-heading {
+	display: flex;
+	align-items: end;
+	justify-content: space-between;
+	gap: 24px;
+	margin-bottom: 25px;
+}
+
+.page-heading .eyebrow {
+	margin: 0 0 8px;
+	color: #84917f;
+	font-size: 10px;
+	font-weight: 800;
+	letter-spacing: 1.35px;
+}
+
+.page-heading h1 {
+	margin: 0;
+	font-size: clamp(24px, 2.4vw, 31px);
+	font-weight: 750;
+	letter-spacing: -1.15px;
+}
+
+.page-heading h1 span {
+	color: #d97758;
+	font-size: 22px;
+}
+
+.page-heading > div > p:last-child {
+	margin: 7px 0 0;
+	color: #778177;
+	font-size: 13px;
+}
+
+.metric-grid {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 15px;
+	margin-bottom: 18px;
+}
+
+.metric-card,
+.panel {
+	border: 1px solid #ebeee8;
+	border-radius: 11px;
+	background: #fff;
+	box-shadow: 0 3px 12px rgba(37, 55, 39, .025);
+}
+
+.metric-card {
+	position: relative;
+	min-height: 150px;
+	overflow: hidden;
+	padding: 17px 18px 15px;
+}
+
+.metric-card-top {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+}
+
+.metric-icon {
+	display: grid;
+	width: 31px;
+	height: 31px;
+	place-items: center;
+	border-radius: 9px;
+	background: #fcf0e9;
+	color: #c97757;
+	font-size: 11px;
+	font-weight: 800;
+}
+
+.metric-icon.icon-green {
+	background: #edf3ea;
+	color: #5e7a5d;
+	font-size: 17px;
+}
+
+.metric-icon.icon-peach {
+	background: #fbf0e9;
+	color: #c97757;
+	font-size: 16px;
+}
+
+.metric-icon.icon-lilac {
+	background: #f0eef5;
+	color: #81768f;
+	font-size: 17px;
+}
+
+.metric-caption {
+	color: #899187;
+	font-size: 9px;
+	font-weight: 800;
+	letter-spacing: .9px;
+}
+
+.metric-value {
+	display: block;
+	margin-top: 14px;
+	font-size: clamp(23px, 2.2vw, 29px);
+	font-weight: 750;
+	letter-spacing: -1px;
+	line-height: 1.1;
+}
+
+.metric-note {
+	display: block;
+	margin-top: 6px;
+	color: #899187;
+	font-size: 10px;
+}
+
+.metric-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin-top: 11px;
+	color: #49624d;
+	font-size: 10px;
+	font-weight: 700;
+}
+
+.metric-link:hover,
+.activity-link:hover {
+	color: #d97758;
+}
+
+.dashboard-grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1.75fr) minmax(255px, .85fr);
+	gap: 16px;
+	margin-bottom: 17px;
+}
+
+.panel {
+	min-width: 0;
+	padding: 20px;
+}
+
+.panel-heading {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 15px;
+}
+
+.panel-heading .eyebrow {
+	margin-bottom: 5px;
+	font-size: 9px;
+}
+
+.panel-heading h2 {
+	margin: 0;
+	font-size: 16px;
+	font-weight: 750;
+	letter-spacing: -.3px;
+}
+
+.activity-panel {
+	display: flex;
+	flex-direction: column;
+}
+
+.today-dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: #83a878;
+	box-shadow: 0 0 0 4px #edf4e9;
+}
+
+.activity-stat {
+	display: flex;
+	align-items: center;
+	gap: 11px;
+	margin-top: 22px;
+}
+
+.activity-icon {
+	display: grid;
+	width: 35px;
+	height: 35px;
+	flex: 0 0 auto;
+	place-items: center;
+	border-radius: 10px;
+	background: #eef3eb;
+	color: #5c7b5d;
+	font-size: 18px;
+	font-weight: 700;
+}
+
+.activity-icon.icon-wait {
+	background: #fcf1e9;
+	color: #c67c59;
+}
+
+.activity-icon.icon-alert {
+	background: #f7efed;
+	color: #bb715b;
+}
+
+.activity-stat div {
+	display: grid;
+	gap: 3px;
+}
+
+.activity-stat strong {
+	font-size: 17px;
+}
+
+.activity-stat div span {
+	color: #828b80;
+	font-size: 11px;
+}
+
+.activity-link {
+	display: flex;
+	justify-content: space-between;
+	margin-top: auto;
+	padding-top: 20px;
+	color: #49624d;
+	font-size: 11px;
+	font-weight: 700;
+}
+
+.user-avatar {
+	display: grid;
+	width: 35px;
+	height: 35px;
+	flex: 0 0 auto;
+	place-items: center;
+	border-radius: 50%;
+	background: #f2e4d8;
+	color: #986a50;
+	font-size: 13px;
+	font-weight: 800;
+}
+
+@media (max-width: 1100px) {
+	.metric-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.dashboard-grid {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media (max-width: 700px) {
+	.page-heading {
+		align-items: flex-start;
+		flex-direction: column;
+		gap: 15px;
+		margin-bottom: 18px;
+	}
+
+	.page-heading h1 {
+		font-size: 25px;
+	}
+
+	.page-heading > div > p:last-child {
+		font-size: 12px;
+		line-height: 1.5;
+	}
+
+	.metric-grid {
+		gap: 10px;
+	}
+
+	.metric-card {
+		min-height: 137px;
+		padding: 13px 12px;
+	}
+
+	.metric-icon {
+		width: 27px;
+		height: 27px;
+	}
+
+	.metric-caption {
+		font-size: 8px;
+		letter-spacing: .45px;
+	}
+
+	.metric-value {
+		font-size: clamp(19px, 6vw, 25px);
+	}
+
+	.metric-note {
+		font-size: 9px;
+		line-height: 1.4;
+	}
+
+	.metric-link {
+		font-size: 9px;
+	}
+
+	.panel {
+		padding: 15px 13px;
+	}
+
+	.panel-heading {
+		align-items: flex-start;
+	}
+
+	.panel-heading h2 {
+		font-size: 14px;
+	}
+
+	.activity-stat {
+		margin-top: 18px;
+	}
+}
+
 .page-head,
 .section-head {
 	display: flex;

@@ -360,6 +360,72 @@ input:focus {
 	margin-left: 0;
 }
 
+.mail-preview {
+	margin-top: 20px;
+	border: 1px solid var(--line);
+	border-radius: 10px;
+	background: #fff;
+	text-align: left;
+}
+
+.mail-preview-meta {
+	display: grid;
+	gap: 8px;
+	padding: 16px 18px;
+	border-bottom: 1px solid var(--line);
+	background: #fbfbf8;
+}
+
+.mail-preview-meta p {
+	display: grid;
+	grid-template-columns: 58px minmax(0, 1fr);
+	gap: 10px;
+	margin: 0;
+	font-size: 12px;
+	overflow-wrap: anywhere;
+}
+
+.mail-preview-meta p span {
+	color: var(--muted);
+	font-weight: 700;
+}
+
+.mail-preview-body {
+	padding: 18px;
+	color: #475248;
+	font-size: 13px;
+	line-height: 1.65;
+}
+
+.mail-preview-body p {
+	margin: 0 0 14px;
+}
+
+.mail-reset-link {
+	display: grid;
+	gap: 6px;
+	margin: 0 0 16px;
+	padding: 13px 15px;
+	border: 1px solid #d6e2d2;
+	border-radius: 8px;
+	background: #f2f7ef;
+	color: var(--green-dark);
+	font-size: 13px;
+	font-weight: 700;
+}
+
+.mail-reset-link:hover {
+	background: #e8f0e4;
+	color: var(--green-dark);
+}
+
+.mail-reset-link small {
+	color: #647765;
+	font-size: 11px;
+	font-weight: 500;
+	overflow-wrap: anywhere;
+}
+
 .form-footer {
 	padding-top: 14px;
 	border-top: 1px solid #f0f1f5;

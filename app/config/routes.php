@@ -29,6 +29,11 @@ $router->group('', function (Router $router) {
 	$router->get('/', [AuthController::class, 'landing']);
 	$router->get('/login', [AuthController::class, 'login']);
 	$router->post('/login', [AuthController::class, 'authenticate']);
+	$router->get('/forgot-password', [AuthController::class, 'forgotPassword']);
+	$router->post('/forgot-password', [AuthController::class, 'sendPasswordReset']);
+	$router->get('/mail-preview', [AuthController::class, 'mailPreview']);
+	$router->get('/reset-password/@token:[a-f0-9]{64}', [AuthController::class, 'resetPassword']);
+	$router->post('/reset-password/@token:[a-f0-9]{64}', [AuthController::class, 'updatePassword']);
 	$router->post('/logout', [AuthController::class, 'logout']);
 	$router->get('/dashboard', [AuthController::class, 'home']);
 	$router->get('/utilisateur', [UserController::class, 'dashboard']);
