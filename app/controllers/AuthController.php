@@ -54,6 +54,9 @@ class AuthController
 		$user = $this->auth->findUserByEmail($email);
 
 		if ($user === null || !password_verify($password, $user['password_hash'])) {
+			\AuditLogModel::log($user['id'] ?? null, 'LOGIN_FAILED', 'user', $user['id'] ?? null, [
+				'email' => $email,
+			]);
 			$this->redirectWithMessage('/login', 'Adresse e-mail ou mot de passe incorrect.', 'error');
 			return;
 		}
@@ -65,6 +68,7 @@ class AuthController
 			$this->rememberUser((int) $user['id']);
 		}
 		$this->setSessionUser($user);
+		\AuditLogModel::log((int) $user['id'], 'LOGIN', 'user', (int) $user['id'], ['email' => (string) $user['email']]);
 		$this->app->redirect($this->app->roleAccess()->homePath((string) $user['role']));
 	}
 
@@ -144,7 +148,7 @@ class AuthController
 		}
 
 		try {
-			$this->auth->createUser(
+			$newUserId = $this->auth->createUser(
 				$name,
 				$email,
 				password_hash($password, PASSWORD_DEFAULT),
@@ -158,6 +162,11 @@ class AuthController
 			$this->redirectWithMessage('/users/new', 'Un compte existe déjà avec cette adresse e-mail.', 'error');
 			return;
 		}
+
+		\AuditLogModel::log($actor['id'] ?? null, 'CREATE', 'user', $newUserId, [
+			'email' => $email,
+			'role' => $role,
+		]);
 
 		$this->redirectWithMessage(
 			$this->app->roleAccess()->homePath((string) ($actor['role'] ?? '')),
@@ -241,13 +250,17 @@ class AuthController
 			return;
 		}
 
-		$updated = $this->isValidTokenFormat($token)
+		$user = $this->isValidTokenFormat($token)
+			? $this->auth->findUserByPasswordResetHash(hash('sha256', $token))
+			: null;
+		$updated = $user !== null
 			&& $this->auth->updatePassword(hash('sha256', $token), password_hash($password, PASSWORD_DEFAULT));
 		if (!$updated) {
 			$this->redirectWithMessage('/forgot-password', 'Ce lien est invalide ou a expiré.', 'error');
 			return;
 		}
 
+		\AuditLogModel::log((int) $user['id'], 'UPDATE', 'user', (int) $user['id'], ['action' => 'password_reset']);
 		$this->redirectWithMessage('/login', 'Votre mot de passe a été modifié. Vous pouvez vous connecter.', 'success');
 	}
 
@@ -258,6 +271,10 @@ class AuthController
 			return;
 		}
 
+		$user = $this->currentUser();
+		if ($user !== null) {
+			\AuditLogModel::log((int) $user['id'], 'LOGOUT', 'user', (int) $user['id']);
+		}
 		$this->forgetRememberedSession();
 		$_SESSION = [];
 		if (ini_get('session.use_cookies') === '1') {

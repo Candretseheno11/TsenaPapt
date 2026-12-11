@@ -138,6 +138,11 @@ INSERT INTO audit_logs (user_id, action, entity, entity_id, details, ip, created
  (2, 'DELETE', 'order',    19,   '{"motif":"saisie en double"}',        '127.0.0.1', '2026-12-03 10:15:00'),
  (2, 'DELETE', 'customer', 15,   '{"name":"Boutique Akory (fermée)"}',  '127.0.0.1', '2026-11-20 08:30:00');
 
+-- Historique de statut initial (démo)
+INSERT INTO order_status_history (order_id, old_status, new_status, changed_by, changed_at, note)
+SELECT id, NULL, status, user_id, created_at, 'Statut initial'
+FROM orders;
+
 
 -- admin@papeterie.test	Admin#2026
 -- gestionnaire@papeterie.test	Gestion#2026

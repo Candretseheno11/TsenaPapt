@@ -6,7 +6,15 @@ $navItems = [
 	['key' => 'dashboard', 'href' => '/admin', 'label' => 'Tableau de bord', 'icon' => '▦'],
 	['key' => 'clients', 'href' => '/admin/clients', 'label' => 'Clients', 'icon' => '◉'],
 	['key' => 'produits', 'href' => '/admin/produits', 'label' => 'Produits', 'icon' => '▤'],
+	['key' => 'nouveau-produit', 'href' => '/products/new', 'label' => 'Ajouter un produit', 'icon' => '+'],
 	['key' => 'commandes', 'href' => '/admin/commandes', 'label' => 'Commandes', 'icon' => '↗'],
+	['key' => 'nouvelle-commande', 'href' => '/orders/new', 'label' => 'Nouvelle commande', 'icon' => '+'],
+	['key' => 'journal', 'href' => '/admin/journal', 'label' => 'Journal', 'icon' => '≡'],
+	['key' => 'utilisateurs', 'href' => '/admin/utilisateurs', 'label' => 'Utilisateurs', 'icon' => '◌'],
+	['key' => 'catalogue', 'href' => '/products', 'label' => 'Catalogue', 'icon' => '▤'],
+	['key' => 'nouveau-client', 'href' => '/customers/new', 'label' => 'Nouveau client', 'icon' => '+'],
+	['key' => 'comptes', 'href' => '/users/new', 'label' => 'Créer un compte', 'icon' => '◉'],
+	['key' => 'profile', 'href' => '/profile', 'label' => 'Mon profil', 'icon' => '●'],
 ];
 ?>
 <!doctype html>

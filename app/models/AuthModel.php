@@ -237,6 +237,16 @@ class AuthModel
 		return $statement->fetchColumn() !== false;
 	}
 
+	public function findUserByPasswordResetHash(string $tokenHash): ?array
+	{
+		$statement = $this->db->runQuery(
+			'SELECT u.id, u.email FROM password_resets pr JOIN users u ON u.email = pr.email WHERE pr.token_hash = ? AND pr.expires_at > ?',
+			[$tokenHash, time()]
+		);
+		$user = $statement->fetch(PDO::FETCH_ASSOC);
+		return \is_array($user) ? $user : null;
+	}
+
 	public function saveRememberToken(int $userId, string $selector, string $tokenHash, int $expiresAt): void
 	{
 		$this->db->runQuery('DELETE FROM remember_tokens WHERE expires_at <= ?', [time()]);
@@ -260,5 +270,22 @@ class AuthModel
 	public function deleteRememberToken(string $selector): void
 	{
 		$this->db->runQuery('DELETE FROM remember_tokens WHERE selector = ?', [$selector]);
+	}
+
+	public function listUsers(): array
+	{
+		return $this->db->query(
+			"SELECT id, name, email, role, is_active, created_at FROM users ORDER BY created_at DESC, id DESC"
+		)->fetchAll(PDO::FETCH_ASSOC);
+	}
+
+	public function updateUserRole(int $userId, string $role): bool
+	{
+		$allowed = ['utilisateur', 'gestionnaire', 'administrateur'];
+		if (!in_array($role, $allowed, true)) {
+			return false;
+		}
+		$st = $this->db->runQuery('UPDATE users SET role = ?, updated_at = datetime(\'now\') WHERE id = ? AND is_active = 1', [$role, $userId]);
+		return $st->rowCount() === 1;
 	}
 }
