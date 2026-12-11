@@ -54,11 +54,11 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Category` et `Product` ajoutées au schéma | [*] | 07/12/2026 | ETU 1 |
-| Liste des produits avec leur catégorie | [*] | 08/12/2026 | les deux|
-| Détail d'un produit | [*] | 08/12/2026 | les deux |
-| Création et modification d'un produit (prix, stock, catégorie) | [*] | 08/12/2026 |  ETU 1  |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [*] | 08/12/2026| ETU 2  |
+| Tables `Category` et `Product` ajoutées au schéma | [x] | 07/12/2026 | ETU 1 |
+| Liste des produits avec leur catégorie | [x] | 08/12/2026 | les deux|
+| Détail d'un produit | [x] | 08/12/2026 | les deux |
+| Création et modification d'un produit (prix, stock, catégorie) | [x] | 08/12/2026 |  ETU 1  |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 08/12/2026| ETU 2  |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
@@ -70,14 +70,14 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Order` et `OrderLine` ajoutées au schéma | [*] | 07/12/2026| les deux |
-| Création d'une commande avec plusieurs lignes | [*] | 08/12/2026 |  ETU 1  |
-| Prix unitaire copié dans la ligne (`unit_price`) | [*] | 08/12/2026  | ETU 1 |
-| Total de la commande recalculé à chaque modification des lignes | [*] | 08/12/2026 | ETU 1 |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [*] | 08/12/2026 | ETU 1 |
-| Liste et détail d'une commande avec le client et les lignes | [*] | 08/12/2026 | ETU 1|
-| Un utilisateur ne modifie que ses propres commandes | [] | 08/12/2026 |  ETU 1 |
-| Annulation d'une commande par le gestionnaire | [*] | 08/12/2026 | ETU 1 |
+| Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 07/12/2026| les deux |
+| Création d'une commande avec plusieurs lignes | [x] | 08/12/2026 |  ETU 1  |
+| Prix unitaire copié dans la ligne (`unit_price`) | [x] | 08/12/2026  | ETU 1 |
+| Total de la commande recalculé à chaque modification des lignes | [x] | 08/12/2026 | ETU 1 |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 08/12/2026 | ETU 1 |
+| Liste et détail d'une commande avec le client et les lignes | [x] | 08/12/2026 | ETU 1|
+| Un utilisateur ne modifie que ses propres commandes | [ ] | 08/12/2026 |  ETU 1 |
+| Annulation d'une commande par le gestionnaire | [x] | 08/12/2026 | ETU 1 |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
@@ -93,11 +93,11 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [*] | `Terminé`  |09/12/2026  |les deux|
-| Recherche textuelle avec délai de déclenchement | [*] | `Terminé`  |  08/12/2026 |ETU 2|
-| Filtres (statut, date, catégorie) | [*] |`Terminé`   |   08/12/2026 | ETU1|
+| Tri par colonne sur l'ensemble des données (côté serveur) | [x] | `Terminé`  |09/12/2026  |les deux|
+| Recherche textuelle avec délai de déclenchement | [x] | `Terminé`  |  08/12/2026 |ETU 2|
+| Filtres (statut, date, catégorie) | [x] |`Terminé`   |   08/12/2026 | ETU1|
 | Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … |  |
-| Message clair quand aucun résultat ne correspond | [*] |  `Terminé` | 08/12/2026  |ETU 2 |
+| Message clair quand aucun résultat ne correspond | [x] |  `Terminé` | 08/12/2026  |ETU 2 |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
@@ -109,11 +109,11 @@
 
 ## Étape 4 : Formulaires complets
 
-- [*] Message d'erreur affiché près du champ concerné
-- [*] Saisie conservée après une erreur
+- [x] Message d'erreur affiché près du champ concerné
+- [x] Saisie conservée après une erreur
 - [ ] Protection contre le double envoi (bouton désactivé ou jeton)
-- [*] Validation côté serveur au moins aussi stricte que côté client
-- [*] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
+- [x] Validation côté serveur au moins aussi stricte que côté client
+- [x] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
 |---|---|---|
@@ -123,11 +123,11 @@
 
 ## Étape 5 : Suppression logique et suppression définitive
 
-- [*] Champ `deleted_at` présent sur les entités concernées
-- [*] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
-- [*] Les listes et les recherches ignorent les lignes supprimées
-- [*] Suppression définitive réservée à l'administrateur
-- [*] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
+- [x] Champ `deleted_at` présent sur les entités concernées
+- [x] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
+- [x] Les listes et les recherches ignorent les lignes supprimées
+- [x] Suppression définitive réservée à l'administrateur
+- [x] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
 
@@ -140,11 +140,11 @@ La suppression logique d’un produit ou d’une commande renseigne `deleted_at`
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Commandes du jour | [ ] |  | 09/12/2026  | ETU 2|
-| Chiffre d'affaires | [*] | `Terminé`  | 09/12/2026  |ETU 2|
-| Commandes en attente | [*] | `Terminé`  | 09/12/2026  |ETU 2|
-| Choix de la période | [*] | `Terminé` | 09/12/2026  |ETU 2|
-| Graphique d'évolution adapté à la donnée | [*] | `Terminé`  | 09/12/2026   |ETU 2|
-| Totaux identiques à ceux des listes | [*] | `Terminé` | 9/12/2026 | ETU 2  |
+| Chiffre d'affaires | [x] | `Terminé`  | 09/12/2026  |ETU 2|
+| Commandes en attente | [x] | `Terminé`  | 09/12/2026  |ETU 2|
+| Choix de la période | [x] | `Terminé` | 09/12/2026  |ETU 2|
+| Graphique d'évolution adapté à la donnée | [x] | `Terminé`  | 09/12/2026   |ETU 2|
+| Totaux identiques à ceux des listes | [x] | `Terminé` | 9/12/2026 | ETU 2  |
 
 **Type de graphique choisi et justification :** …
 
@@ -184,10 +184,10 @@ AND status = 'en_attente';
 
 ## Étape 7 : Profil et paramètres
 
-- [*] Modification du nom et de l'e-mail
-- [*] Changement de mot de passe avec saisie de l'ancien
-- [*] Aucun champ « rôle » accepté dans une requête de profil
-- [*] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
+- [x] Modification du nom et de l'e-mail
+- [x] Changement de mot de passe avec saisie de l'ancien
+- [x] Aucun champ « rôle » accepté dans une requête de profil
+- [x] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
 **Résultat du test :** Faits
 
@@ -196,11 +196,11 @@ AND status = 'en_attente';
 ## Étape 8 : Navigation et retours à l'utilisateur
 
 - [ ] Fil d'Ariane sur les écrans de détail et de formulaire
-- [*] Retour arrière et rafraîchissement sans perte de contexte
+- [x] Retour arrière et rafraîchissement sans perte de contexte
 - [ ] Message de succès et d'erreur après chaque action
 - [ ] Indicateur de chargement ou retour visuel après une action
 - [ ] État « liste vide » avec consigne
-- [*] Aucune trace technique affichée à l'utilisateur
+- [x] Aucune trace technique affichée à l'utilisateur
 - [] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
 **Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** …
@@ -223,19 +223,19 @@ AND status = 'en_attente';
 
 ## Étape 10 : Jalon final et démonstration
 
-- [*] Dépôt Git propre, avec un historique de commits lisible
-- [*] `README` à jour (installation, lancement, comptes de démonstration)
-- [*] `schema.sql` et `seed.sql` à jour
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` à jour (installation, lancement, comptes de démonstration)
+- [x] `schema.sql` et `seed.sql` à jour
 - [ ] Maquettes et charte ajoutées au dépôt
 - [ ] Note de recherche complète, sources incluses
 
 **Scénario de démonstration réalisé sans erreur :**
 
-- [*] S'inscrire, puis se connecter
-- [*] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
-- [*] Créer une commande de deux lignes pour ce client
-- [*] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
-- [*] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
+- [x] S'inscrire, puis se connecter
+- [x] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
+- [x] Créer une commande de deux lignes pour ce client
+- [x] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
+- [x] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
 - [ ] Supprimer un élément avec confirmation et vérifier le comportement des données liées
 - [ ] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
 - [ ] Changer son mot de passe en saisissant l'ancien
