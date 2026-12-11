@@ -89,7 +89,10 @@ $app->register('db', PdoWrapper::class, [
 	null,
 	null,
 	[ \PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION ],
-]);
+], static function (PdoWrapper $database) {
+	$database->exec('PRAGMA foreign_keys = ON');
+	return null;
+});
 $app->register('roleAccess', RoleAccessService::class, [$app]);
 if (session_status() !== PHP_SESSION_ACTIVE) {
 	$isHttps = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';

@@ -37,11 +37,16 @@ $router->group('', function (Router $router) {
 	$router->get('/admin/@type:clients|produits|commandes', [AdminController::class, 'adminList']);
 	$router->get('/users/new', [AuthController::class, 'register']);
 	$router->post('/users/new', [AuthController::class, 'createAccount']);
+	$router->get('/profile', [UserController::class, 'profile']);
+	$router->post('/profile', [UserController::class, 'updateProfile']);
+	$router->post('/profile/password', [UserController::class, 'changePassword']);
 
 	$router->get('/products', [ProductController::class, 'index']);
 	$router->get('/products/@id:[0-9]+', [ProductController::class, 'show']);
 	$router->get('/products/new', [ProductController::class, 'newForm']);
 	$router->post('/products/new', [ProductController::class, 'create']);
+	$router->post('/products/@id:[0-9]+/delete', [ProductController::class, 'delete']);
+	$router->post('/products/@id:[0-9]+/purge', [ProductController::class, 'deletePermanently']);
 
 	$router->get('/orders', [OrderController::class, 'index']);
 	$router->get('/orders/new', [OrderController::class, 'newForm']);

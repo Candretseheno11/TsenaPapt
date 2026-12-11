@@ -1,10 +1,17 @@
+<?php
+$pageUrl = static function (int $page) use ($filters): string {
+	$params = array_filter($filters, static fn($value): bool => $value !== '');
+	$params['page'] = $page;
+	return '/orders?' . http_build_query($params);
+};
+?>
 <div class="page-heading list-heading">
 	<div>
 		<p class="eyebrow">ESPACE PERSONNEL</p>
 		<h1>Mes commandes</h1>
 		<p>Suivez l’état de vos achats et consultez leur détail.</p>
 	</div>
-	<span class="total-pill"><?= number_format(count($orders), 0, ',', ' ') ?> commande<?= count($orders) === 1 ? '' : 's' ?></span>
+	<span class="total-pill"><?= number_format($orders['total'], 0, ',', ' ') ?> commande<?= $orders['total'] === 1 ? '' : 's' ?></span>
 </div>
 
 <?php if (!$orders): ?>

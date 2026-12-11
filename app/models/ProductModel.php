@@ -37,10 +37,22 @@ class ProductModel extends Model
     public static function findActive(int $id): ?array
     {
         $statement = self::db()->prepare(
-            'SELECT p.id, p.sku, p.name, p.description, p.unit_price, p.stock_qty, p.min_stock, c.name AS category_name
+            'SELECT p.id, p.sku, p.name, p.description, p.unit_price, p.stock_qty, p.min_stock, p.is_active, c.name AS category_name
              FROM products p
              JOIN categories c ON c.id = p.category_id
              WHERE p.id = ? AND p.deleted_at IS NULL AND p.is_active = 1'
+        );
+        $statement->execute([$id]);
+        return $statement->fetch() ?: null;
+    }
+
+    public static function findForAdmin(int $id): ?array
+    {
+        $statement = self::db()->prepare(
+            'SELECT p.id, p.sku, p.name, p.description, p.unit_price, p.stock_qty, p.min_stock, p.is_active, c.name AS category_name
+             FROM products p
+             JOIN categories c ON c.id = p.category_id
+             WHERE p.id = ? AND p.deleted_at IS NULL'
         );
         $statement->execute([$id]);
         return $statement->fetch() ?: null;
@@ -88,5 +100,21 @@ class ProductModel extends Model
         $out = [];
         foreach ($st->fetchAll() as $p) $out[(int) $p['id']] = $p;
         return $out;
+    }
+
+    public static function softDelete(int $id): bool
+    {
+        $statement = self::db()->prepare(
+            "UPDATE products SET deleted_at = datetime('now') WHERE id = ? AND deleted_at IS NULL"
+        );
+        $statement->execute([$id]);
+        return $statement->rowCount() === 1;
+    }
+
+    public static function deletePermanently(int $id): bool
+    {
+        $statement = self::db()->prepare('DELETE FROM products WHERE id = ?');
+        $statement->execute([$id]);
+        return $statement->rowCount() === 1;
     }
 }

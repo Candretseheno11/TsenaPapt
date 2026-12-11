@@ -1,10 +1,17 @@
+<?php
+$pageUrl = static function (int $page) use ($filters): string {
+	$params = array_filter($filters, static fn($value): bool => $value !== '');
+	$params['page'] = $page;
+	return '/products?' . http_build_query($params);
+};
+?>
 <div class="page-heading list-heading">
 	<div>
 		<p class="eyebrow">CATALOGUE TSENAPAPT</p>
 		<h1>Produits</h1>
 		<p>Recherchez les références et vérifiez les disponibilités.</p>
 	</div>
-	<span class="total-pill"><?= number_format(count($products), 0, ',', ' ') ?> résultat<?= count($products) === 1 ? '' : 's' ?></span>
+	<span class="total-pill"><?= number_format($products['total'], 0, ',', ' ') ?> résultat<?= $products['total'] === 1 ? '' : 's' ?></span>
 </div>
 
 <form class="filters" method="get" action="/products">

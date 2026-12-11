@@ -5,6 +5,8 @@ class OrderController
     public static function index(): void
     {
         $user = current_user();
+        $page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT);
+        $page = $page === false ? 1 : max(1, $page);
         if ($user !== null && $user['role'] === 'utilisateur') {
             if (!Flight::roleAccess()->authorize('orders.view')) return;
             $filters = self::listFiltersFromRequest();

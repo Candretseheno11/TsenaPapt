@@ -1,3 +1,8 @@
+<?php
+$pageUrl = static function (int $page) use ($c): string {
+	return '/customers/' . (int) $c['id'] . '?page=' . $page;
+};
+?>
 <a class="back-link" href="/admin/clients">← Retour aux clients</a>
 
 <h2>Commandes</h2>

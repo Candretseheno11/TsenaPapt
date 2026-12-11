@@ -345,6 +345,38 @@ select {
 	background: #f5f8f2;
 }
 
+.delete-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin: 0 0 18px;
+}
+
+.delete-button {
+	padding: 7px 10px;
+	border: 1px solid #f0d3c6;
+	border-radius: 6px;
+	background: #fff;
+	color: #a8432a;
+	cursor: pointer;
+	font-size: 10px;
+	font-weight: 700;
+}
+
+.delete-button:hover {
+	background: #fbeee8;
+}
+
+.delete-button-permanent {
+	border-color: #a8432a;
+	background: #a8432a;
+	color: #fff;
+}
+
+.delete-button-permanent:hover {
+	background: #913922;
+}
+
 .role-page .admin-list-table {
 	min-width: 680px;
 }
@@ -430,6 +462,59 @@ select {
 	margin: 7px 0 0;
 	color: var(--admin-muted);
 	font-size: 13px;
+}
+
+.profile-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	align-items: start;
+	gap: 18px;
+}
+
+.profile-form {
+	width: 100%;
+}
+
+.profile-form h2 {
+	margin: 0;
+	font-size: 17px;
+	font-weight: 750;
+	letter-spacing: -.3px;
+}
+
+.password-input {
+	position: relative;
+	display: block;
+}
+
+.page .password-input input {
+	padding-right: 48px;
+}
+
+.password-toggle {
+	position: absolute;
+	top: 50%;
+	right: 7px;
+	display: grid;
+	width: 34px;
+	height: 34px;
+	place-items: center;
+	transform: translateY(-50%);
+	border: 0;
+	border-radius: 6px;
+	background: transparent;
+	color: #687368;
+	cursor: pointer;
+}
+
+.password-toggle:hover {
+	background: var(--admin-green-soft);
+	color: var(--admin-green-dark);
+}
+
+.password-toggle svg {
+	width: 19px;
+	height: 19px;
 }
 
 .period-form {
@@ -1219,6 +1304,10 @@ select {
 	.page-heading > div > p:last-child {
 		font-size: 12px;
 		line-height: 1.5;
+	}
+
+	.profile-grid {
+		grid-template-columns: 1fr;
 	}
 
 	.period-form {

@@ -126,6 +126,42 @@ class AuthModel
 		return (int) $this->db->lastInsertId();
 	}
 
+	public function updateUserProfile(int $id, string $name, string $email): void
+	{
+		$this->db->runQuery(
+			'UPDATE users SET name = ?, email = ? WHERE id = ? AND is_active = 1',
+			[$name, $email, $id]
+		);
+	}
+
+	public function changeUserPassword(int $id, string $currentPassword, string $passwordHash): bool
+	{
+		$this->db->beginTransaction();
+		$statement = $this->db->runQuery(
+			'SELECT password_hash FROM users WHERE id = ? AND is_active = 1',
+			[$id]
+		);
+		$user = $statement->fetch(PDO::FETCH_ASSOC);
+		if (!\is_array($user) || !password_verify($currentPassword, (string) $user['password_hash'])) {
+			$this->db->rollBack();
+			return false;
+		}
+
+		$updated = $this->db->runQuery(
+			'UPDATE users SET password_hash = ? WHERE id = ? AND password_hash = ?',
+			[$passwordHash, $id, $user['password_hash']]
+		);
+		if ($updated->rowCount() !== 1) {
+			$this->db->rollBack();
+			return false;
+		}
+
+		$this->db->runQuery('DELETE FROM remember_tokens WHERE user_id = ?', [$id]);
+		$this->db->commit();
+
+		return true;
+	}
+
 	public function findCustomersWithoutUser(): array
 	{
 		$statement = $this->db->runQuery(
