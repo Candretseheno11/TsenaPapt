@@ -3,7 +3,7 @@
 class ProductModel extends Model
 {
     /** Liste des produits actifs, avec filtres de recherche, catégorie et stock bas. */
-    public static function search(array $filters): array
+    public static function search(array $filters, int $page = 1, int $perPage = 10): array
     {
     	$where = ['p.deleted_at IS NULL', 'p.is_active = 1'];
     	$args = [];
@@ -23,24 +23,36 @@ class ProductModel extends Model
     		$where[] = 'p.stock_qty <= p.min_stock';
     	}
 
-    	$statement = self::db()->prepare(
-    		'SELECT p.id, p.sku, p.name, p.unit_price, p.stock_qty, p.min_stock, c.name AS category_name
-    		 FROM products p
-    		 JOIN categories c ON c.id = p.category_id
-    		 WHERE ' . implode(' AND ', $where) . '
-    		 ORDER BY p.name COLLATE NOCASE'
+    	return self::paginate(
+    		'products p JOIN categories c ON c.id = p.category_id',
+    		implode(' AND ', $where),
+    		$args,
+    		'p.id, p.sku, p.name, p.unit_price, p.stock_qty, p.min_stock, c.name AS category_name',
+    		'p.name COLLATE NOCASE',
+    		max(1, $page),
+    		$perPage
     	);
-    	$statement->execute($args);
-    	return $statement->fetchAll();
     }
 
     public static function findActive(int $id): ?array
     {
         $statement = self::db()->prepare(
-            'SELECT p.id, p.sku, p.name, p.description, p.unit_price, p.stock_qty, p.min_stock, c.name AS category_name
+            'SELECT p.id, p.sku, p.name, p.description, p.unit_price, p.stock_qty, p.min_stock, p.is_active, c.name AS category_name
              FROM products p
              JOIN categories c ON c.id = p.category_id
              WHERE p.id = ? AND p.deleted_at IS NULL AND p.is_active = 1'
+        );
+        $statement->execute([$id]);
+        return $statement->fetch() ?: null;
+    }
+
+    public static function findForAdmin(int $id): ?array
+    {
+        $statement = self::db()->prepare(
+            'SELECT p.id, p.sku, p.name, p.description, p.unit_price, p.stock_qty, p.min_stock, p.is_active, c.name AS category_name
+             FROM products p
+             JOIN categories c ON c.id = p.category_id
+             WHERE p.id = ? AND p.deleted_at IS NULL'
         );
         $statement->execute([$id]);
         return $statement->fetch() ?: null;
@@ -88,5 +100,21 @@ class ProductModel extends Model
         $out = [];
         foreach ($st->fetchAll() as $p) $out[(int) $p['id']] = $p;
         return $out;
+    }
+
+    public static function softDelete(int $id): bool
+    {
+        $statement = self::db()->prepare(
+            "UPDATE products SET deleted_at = datetime('now') WHERE id = ? AND deleted_at IS NULL"
+        );
+        $statement->execute([$id]);
+        return $statement->rowCount() === 1;
+    }
+
+    public static function deletePermanently(int $id): bool
+    {
+        $statement = self::db()->prepare('DELETE FROM products WHERE id = ?');
+        $statement->execute([$id]);
+        return $statement->rowCount() === 1;
     }
 }

@@ -126,11 +126,19 @@ include __DIR__ . '/_header.php';
 					<th><a href="<?= $escape($sortUrl('category')) ?>">Catégorie <?= $sortIndicator('category') ?></a></th>
 					<th><a href="<?= $escape($sortUrl('price')) ?>">Prix unitaire <?= $sortIndicator('price') ?></a></th>
 					<th><a href="<?= $escape($sortUrl('stock')) ?>">Stock <?= $sortIndicator('stock') ?></a></th>
+					<th>Action</th>
 				</tr></thead>
 				<tbody>
-					<?php if (!$list['rows']) { ?><tr><td class="empty-state" colspan="5">Aucun produit ne correspond à ces critères.</td></tr><?php } ?>
+					<?php if (!$list['rows']) { ?><tr><td class="empty-state" colspan="6">Aucun produit ne correspond à ces critères.</td></tr><?php } ?>
 					<?php foreach ($list['rows'] as $row) { ?>
-						<tr><td><span class="sku-value"><?= $escape($row['sku']) ?></span></td><td><strong><?= $escape($row['name']) ?></strong><?= (int) $row['is_active'] === 0 ? '<span class="inactive-note">Inactif</span>' : '' ?></td><td><?= $escape($row['category_name']) ?></td><td><?= $formatMoney($row['unit_price']) ?></td><td><span class="stock-value <?= (int) $row['stock_qty'] <= (int) $row['min_stock'] ? 'stock-low' : '' ?>"><?= number_format($row['stock_qty'], 0, ',', ' ') ?></span></td></tr>
+						<tr>
+							<td><span class="sku-value"><?= $escape($row['sku']) ?></span></td>
+							<td><strong><?= $escape($row['name']) ?></strong><?= (int) $row['is_active'] === 0 ? '<span class="inactive-note">Inactif</span>' : '' ?></td>
+							<td><?= $escape($row['category_name']) ?></td>
+							<td><?= $formatMoney($row['unit_price']) ?></td>
+							<td><span class="stock-value <?= (int) $row['stock_qty'] <= (int) $row['min_stock'] ? 'stock-low' : '' ?>"><?= number_format($row['stock_qty'], 0, ',', ' ') ?></span></td>
+							<td><a class="table-action" href="/products/<?= (int) $row['id'] ?>">Détails <span aria-hidden="true">→</span></a></td>
+						</tr>
 					<?php } ?>
 				</tbody>
 			<?php } else { ?>
@@ -140,11 +148,19 @@ include __DIR__ . '/_header.php';
 					<th><a href="<?= $escape($sortUrl('date')) ?>">Date <?= $sortIndicator('date') ?></a></th>
 					<th><a href="<?= $escape($sortUrl('status')) ?>">Statut <?= $sortIndicator('status') ?></a></th>
 					<th><a href="<?= $escape($sortUrl('total')) ?>">Montant <?= $sortIndicator('total') ?></a></th>
+					<th>Action</th>
 				</tr></thead>
 				<tbody>
-					<?php if (!$list['rows']) { ?><tr><td class="empty-state" colspan="5">Aucune commande ne correspond à ces critères.</td></tr><?php } ?>
+					<?php if (!$list['rows']) { ?><tr><td class="empty-state" colspan="6">Aucune commande ne correspond à ces critères.</td></tr><?php } ?>
 					<?php foreach ($list['rows'] as $row) { ?>
-						<tr><td><strong class="order-reference"><?= $escape($row['reference']) ?></strong><small class="row-subtitle">Saisie par <?= $escape($row['user_name']) ?></small></td><td><?= $escape($row['customer_name']) ?></td><td><?= $formatDate($row['order_date']) ?></td><td><span class="status-badge status-<?= $escape($row['status']) ?>"><?= $escape(['en_attente' => 'En attente', 'payee' => 'Payée', 'livree' => 'Livrée', 'annulee' => 'Annulée'][$row['status']] ?? $row['status']) ?></span></td><td><strong><?= $formatMoney($row['total_amount']) ?></strong></td></tr>
+						<tr>
+							<td><strong class="order-reference"><?= $escape($row['reference']) ?></strong><small class="row-subtitle">Saisie par <?= $escape($row['user_name']) ?></small></td>
+							<td><?= $escape($row['customer_name']) ?></td>
+							<td><?= $formatDate($row['order_date']) ?></td>
+							<td><span class="status-badge status-<?= $escape($row['status']) ?>"><?= $escape(['en_attente' => 'En attente', 'payee' => 'Payée', 'livree' => 'Livrée', 'annulee' => 'Annulée'][$row['status']] ?? $row['status']) ?></span></td>
+							<td><strong><?= $formatMoney($row['total_amount']) ?></strong></td>
+							<td><a class="table-action" href="/orders/<?= (int) $row['id'] ?>">Détails <span aria-hidden="true">→</span></a></td>
+						</tr>
 					<?php } ?>
 				</tbody>
 			<?php } ?>

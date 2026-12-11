@@ -1,10 +1,17 @@
+<?php
+$pageUrl = static function (int $page) use ($filters): string {
+	$params = array_filter($filters, static fn($value): bool => $value !== '');
+	$params['page'] = $page;
+	return '/orders?' . http_build_query($params);
+};
+?>
 <div class="page-heading list-heading">
 	<div>
 		<p class="eyebrow">ESPACE PERSONNEL</p>
 		<h1>Mes commandes</h1>
 		<p>Suivez l’état de vos achats et consultez leur détail.</p>
 	</div>
-	<span class="total-pill"><?= number_format(count($orders), 0, ',', ' ') ?> commande<?= count($orders) === 1 ? '' : 's' ?></span>
+	<span class="total-pill"><?= number_format($orders['total'], 0, ',', ' ') ?> commande<?= $orders['total'] === 1 ? '' : 's' ?></span>
 </div>
 
 <section class="panel list-panel">
@@ -31,7 +38,7 @@
 			<a class="filter-reset" href="/orders">Réinitialiser</a>
 		</div>
 	</form>
-	<?php if (!$orders) { ?>
+	<?php if (!$orders['rows']) { ?>
 		<div class="empty-state">
 			<p><?= $filters['status'] === '' ? 'Vous n’avez pas encore passé de commande.' : 'Aucune commande ne correspond à ce statut.' ?></p>
 			<?php if ($filters['status'] === '') { ?><a class="table-action" href="/orders/new">Passer une commande <span aria-hidden="true">→</span></a><?php } ?>
@@ -41,7 +48,7 @@
 			<table class="data-table admin-list-table">
 				<thead><tr><th>Référence</th><th>Date</th><th>Statut</th><th class="align-right">Total</th><th>Action</th></tr></thead>
 				<tbody>
-					<?php foreach ($orders as $order) { ?>
+					<?php foreach ($orders['rows'] as $order) { ?>
 						<tr>
 							<td><a class="table-action" href="/orders/<?= (int) $order['id'] ?>"><?= e($order['reference']) ?></a></td>
 							<td><?= e($order['order_date']) ?></td>
@@ -54,4 +61,12 @@
 			</table>
 		</div>
 	<?php } ?>
+	<div class="pagination">
+		<span>Page <?= $orders['page'] ?> sur <?= $orders['pages'] ?></span>
+		<div class="pagination-actions">
+			<?php if ($orders['page'] > 1) { ?><a href="<?= e($pageUrl($orders['page'] - 1)) ?>" aria-label="Page précédente">← Précédent</a><?php } else { ?><span class="is-disabled">← Précédent</span><?php } ?>
+			<strong><?= $orders['page'] ?></strong>
+			<?php if ($orders['page'] < $orders['pages']) { ?><a href="<?= e($pageUrl($orders['page'] + 1)) ?>" aria-label="Page suivante">Suivant →</a><?php } else { ?><span class="is-disabled">Suivant →</span><?php } ?>
+		</div>
+	</div>
 </section>

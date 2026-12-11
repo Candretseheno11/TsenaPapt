@@ -136,6 +136,7 @@ $escape = static function ($value): string {
 							</div>
 						</div>
 						<nav class="dashboard-links" aria-label="Actions disponibles">
+							<a href="/profile">Mon profil</a>
 							<a href="/products">Consulter les produits</a>
 							<?php if (in_array($user['role'], ['utilisateur', 'gestionnaire', 'administrateur'], true)) { ?>
 								<a href="/orders/new">Créer une commande</a>
@@ -143,7 +144,11 @@ $escape = static function ($value): string {
 							<?php if ($user['role'] === 'utilisateur') { ?>
 								<a href="/orders">Mes commandes</a>
 							<?php } ?>
-							<?php if (in_array($user['role'], ['gestionnaire', 'administrateur'], true)) { ?>
+							<?php if ($user['role'] === 'gestionnaire') { ?>
+								<a href="/products/new">Ajouter un produit</a>
+								<a href="/orders">Toutes les commandes</a>
+							<?php } ?>
+							<?php if ($user['role'] === 'administrateur') { ?>
 								<a href="/products/new">Ajouter un produit</a>
 								<a href="/orders">Toutes les commandes</a>
 								<a href="/users/new">Créer un compte utilisateur</a>

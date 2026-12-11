@@ -9,6 +9,21 @@
 	<span class="status-badge status-<?= e($o['status']) ?>"><?= e(OrderModel::STATUSES[$o['status']] ?? $o['status']) ?></span>
 </div>
 
+<?php if (current_user() !== null && in_array(current_user()['role'], ['gestionnaire', 'administrateur'], true)) { ?>
+	<div class="delete-actions">
+		<form class="inline-form" method="post" action="/orders/<?= (int) $o['id'] ?>/delete" onsubmit="return confirm('Placer cette commande dans la corbeille ?')">
+			<?= csrf_field() ?>
+			<button class="delete-button" type="submit">Supprimer</button>
+		</form>
+		<?php if (current_user()['role'] === 'administrateur') { ?>
+			<form class="inline-form" method="post" action="/orders/<?= (int) $o['id'] ?>/purge" onsubmit="return confirm('Supprimer définitivement cette commande et ses lignes ? Cette action est irréversible.')">
+				<?= csrf_field() ?>
+				<button class="delete-button delete-button-permanent" type="submit">Supprimer définitivement</button>
+			</form>
+		<?php } ?>
+	</div>
+<?php } ?>
+
 <section class="panel detail-panel">
 	<dl class="details">
 		<dt>Client</dt><dd><?= e($o['customer_name']) ?></dd>

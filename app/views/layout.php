@@ -20,7 +20,6 @@ $roleConfigs = [
 			['key' => 'produits', 'href' => '/products', 'label' => 'Produits', 'icon' => '▤'],
 			['key' => 'nouveau-produit', 'href' => '/products/new', 'label' => 'Ajouter un produit', 'icon' => '+'],
 			['key' => 'commandes', 'href' => '/orders', 'label' => 'Commandes', 'icon' => '↗'],
-			['key' => 'comptes', 'href' => '/users/new', 'label' => 'Créer un compte', 'icon' => '◉'],
 		],
 	],
 	'administrateur' => [
@@ -33,6 +32,7 @@ $roleConfigs = [
 			['key' => 'commandes', 'href' => '/admin/commandes', 'label' => 'Commandes', 'icon' => '↗'],
 			['key' => 'catalogue', 'href' => '/products', 'label' => 'Catalogue', 'icon' => '▤'],
 			['key' => 'nouveau-client', 'href' => '/customers/new', 'label' => 'Nouveau client', 'icon' => '+'],
+			['key' => 'comptes', 'href' => '/users/new', 'label' => 'Créer un compte', 'icon' => '◉'],
 		],
 	],
 	'administrator' => [
@@ -55,6 +55,14 @@ $config = $roleConfigs[$role] ?? [
 		['key' => 'login', 'href' => '/login', 'label' => 'Connexion', 'icon' => '↪'],
 	],
 ];
+if ($user !== null) {
+	$config['nav'][] = [
+		'key' => 'profile',
+		'href' => '/profile',
+		'label' => 'Mon profil',
+		'icon' => '●',
+	];
+}
 $navItems = $config['nav'];
 $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 $currentPath = \is_string($currentPath) ? $currentPath : '/';

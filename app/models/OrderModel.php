@@ -32,35 +32,41 @@ class OrderModel extends Model
         return $st->fetchAll();
     }
 
-    public static function forCustomer(int $customerId): array
+    public static function forCustomer(int $customerId, int $page = 1, int $perPage = 10): array
     {
-        $st = self::db()->prepare('SELECT id, reference, status, order_date, total_amount
-                                   FROM v_orders WHERE customer_id = ? AND deleted_at IS NULL
-                                   ORDER BY order_date DESC, id DESC');
-        $st->execute([$customerId]);
-        return $st->fetchAll();
+        return self::paginate(
+            'v_orders',
+            'customer_id = ? AND deleted_at IS NULL',
+            [$customerId],
+            'id, reference, status, order_date, total_amount',
+            'order_date DESC, id DESC',
+            max(1, $page),
+            $perPage
+        );
     }
 
-    public static function forUser(int $userId, array $filters = []): array
+    public static function forUser(int $userId, array $filters = [], int $page = 1, int $perPage = 10): array
     {
         $options = self::listOptions($filters);
-        $sql = 'SELECT id, reference, status, order_date, total_amount
-             FROM v_orders
-             WHERE customer_id = (
-                 SELECT customer_id FROM users
-                 WHERE id = ? AND role = \'utilisateur\' AND is_active = 1
-             )
-               AND deleted_at IS NULL';
+        $where = 'customer_id = (
+            SELECT customer_id FROM users
+            WHERE id = ? AND role = \'utilisateur\' AND is_active = 1
+        ) AND deleted_at IS NULL';
         $args = [$userId];
         if ($options['status'] !== '') {
-            $sql .= ' AND status = ?';
+            $where .= ' AND status = ?';
             $args[] = $options['status'];
         }
-        $sql .= ' ORDER BY ' . $options['orderBy'];
 
-        $st = self::db()->prepare($sql);
-        $st->execute($args);
-        return $st->fetchAll();
+        return self::paginate(
+            'v_orders',
+            $where,
+            $args,
+            'id, reference, status, order_date, total_amount',
+            $options['orderBy'],
+            max(1, $page),
+            $perPage
+        );
     }
 
     public static function findForUser(int $id, int $userId): ?array
@@ -76,21 +82,25 @@ class OrderModel extends Model
         return $st->fetch() ?: null;
     }
 
-    public static function allForStaff(array $filters = []): array
+    public static function allForStaff(array $filters = [], int $page = 1, int $perPage = 10): array
     {
         $options = self::listOptions($filters);
-        $sql = 'SELECT id, reference, status, customer_name, user_name, order_date, total_amount
-                FROM v_orders WHERE deleted_at IS NULL';
+        $where = 'deleted_at IS NULL';
         $args = [];
         if ($options['status'] !== '') {
-            $sql .= ' AND status = ?';
+            $where .= ' AND status = ?';
             $args[] = $options['status'];
         }
-        $sql .= ' ORDER BY ' . $options['orderBy'];
 
-        $st = self::db()->prepare($sql);
-        $st->execute($args);
-        return $st->fetchAll();
+        return self::paginate(
+            'v_orders',
+            $where,
+            $args,
+            'id, reference, status, customer_name, user_name, order_date, total_amount',
+            $options['orderBy'],
+            max(1, $page),
+            $perPage
+        );
     }
 
     private static function listOptions(array $filters): array
@@ -117,6 +127,22 @@ class OrderModel extends Model
         );
         $st->execute([$id]);
         return $st->rowCount() === 1;
+    }
+
+    public static function softDelete(int $id): bool
+    {
+        $statement = self::db()->prepare(
+            "UPDATE orders SET deleted_at = datetime('now') WHERE id = ? AND deleted_at IS NULL"
+        );
+        $statement->execute([$id]);
+        return $statement->rowCount() === 1;
+    }
+
+    public static function deletePermanently(int $id): bool
+    {
+        $statement = self::db()->prepare('DELETE FROM orders WHERE id = ?');
+        $statement->execute([$id]);
+        return $statement->rowCount() === 1;
     }
 
     /**
