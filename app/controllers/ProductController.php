@@ -8,15 +8,20 @@ class ProductController
 			return;
 		}
 
+		$pageNumber = pagination_page();
+		if ($pageNumber === null) {
+			return;
+		}
+
 		$filters = [
 			'q' => trim((string) ($_GET['q'] ?? '')),
 			'category_id' => (string) ($_GET['category_id'] ?? ''),
 			'stock' => (string) ($_GET['stock'] ?? ''),
 		];
-		$page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT);
-		$page = $page === false ? 1 : max(1, $page);
+		$results = ProductModel::search($filters, $pageNumber);
 		page('products/index', [
-			'products' => ProductModel::search($filters, $page),
+			'products' => $results['rows'],
+			'pagination' => $results,
 			'categories' => ProductModel::categories(),
 			'filters' => $filters,
 		], 'Produits');

@@ -3,7 +3,7 @@
 class ProductModel extends Model
 {
     /** Liste des produits actifs, avec filtres de recherche, catégorie et stock bas. */
-    public static function search(array $filters, int $page = 1, int $perPage = 10): array
+    public static function search(array $filters, int $page = 1): array
     {
     	$where = ['p.deleted_at IS NULL', 'p.is_active = 1'];
     	$args = [];
@@ -23,15 +23,15 @@ class ProductModel extends Model
     		$where[] = 'p.stock_qty <= p.min_stock';
     	}
 
-    	return self::paginate(
-    		'products p JOIN categories c ON c.id = p.category_id',
-    		implode(' AND ', $where),
-    		$args,
-    		'p.id, p.sku, p.name, p.unit_price, p.stock_qty, p.min_stock, c.name AS category_name',
-    		'p.name COLLATE NOCASE',
-    		max(1, $page),
-    		$perPage
-    	);
+        return self::paginate(
+            'products p JOIN categories c ON c.id = p.category_id',
+            implode(' AND ', $where),
+            $args,
+            'p.id, p.sku, p.name, p.unit_price, p.stock_qty, p.min_stock, c.name AS category_name',
+            'p.name COLLATE NOCASE',
+            $page,
+            5
+        );
     }
 
     public static function findActive(int $id): ?array

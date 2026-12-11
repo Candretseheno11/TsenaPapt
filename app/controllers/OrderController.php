@@ -11,8 +11,10 @@ class OrderController
             if (!Flight::roleAccess()->authorize('orders.view')) return;
             $filters = self::listFiltersFromRequest();
             if ($filters === null) return;
+            $results = OrderModel::forUser((int) $user['id'], $filters, $filters['page']);
             page('orders/customer-index', [
-                'orders' => OrderModel::forUser((int) $user['id'], $filters, $page),
+                'orders' => $results['rows'],
+                'pagination' => $results,
                 'filters' => $filters,
                 'statuses' => OrderModel::STATUSES,
                 'sorts' => OrderModel::SORTS,
@@ -23,8 +25,10 @@ class OrderController
         if (!Flight::roleAccess()->authorize('orders.approve')) return;
         $filters = self::listFiltersFromRequest();
         if ($filters === null) return;
+        $results = OrderModel::allForStaff($filters, $filters['page']);
         page('orders/index', [
-            'orders' => OrderModel::allForStaff($filters, $page),
+            'orders' => $results['rows'],
+            'pagination' => $results,
             'filters' => $filters,
             'statuses' => OrderModel::STATUSES,
             'sorts' => OrderModel::SORTS,
@@ -46,7 +50,10 @@ class OrderController
             return null;
         }
 
-        return ['status' => $status, 'sort' => $sort];
+        $page = pagination_page();
+        if ($page === null) return null;
+
+        return ['status' => $status, 'sort' => $sort, 'page' => $page];
     }
 
     private static function form(array $old, array $errors): void
@@ -124,7 +131,11 @@ class OrderController
             : OrderModel::find((int) $id);
         if (!$o) { Flight::notFound(); return; }
 
-        page('orders/show', ['o' => $o, 'lines' => OrderModel::lines((int) $id)], $o['reference']);
+        page('orders/show', [
+            'o' => $o,
+            'lines' => OrderModel::lines((int) $id),
+            'canManage' => $user !== null && in_array($user['role'], ['gestionnaire', 'administrateur'], true),
+        ], $o['reference']);
     }
 
     public static function approve($id): void
@@ -143,43 +154,19 @@ class OrderController
         Flight::redirect('/orders');
     }
 
-    public static function delete($id): void
+    public static function refuse($id): void
     {
-        if (!Flight::roleAccess()->authorize('orders.delete')) return;
+        if (!Flight::roleAccess()->authorize('orders.approve')) return;
         if (!form_begin()) return;
 
-        $orderId = (int) $id;
-        $order = OrderModel::find($orderId);
-        if ($order === null || !OrderModel::softDelete($orderId)) {
-            flash('error', 'Cette commande est introuvable ou déjà supprimée.');
+        if (!OrderModel::refuse((int) $id)) {
+            flash('error', 'Cette commande est introuvable ou a déjà été traitée.');
             Flight::redirect('/orders');
             return;
         }
 
-        AuditLogModel::log(current_user()['id'] ?? null, 'DELETE', 'order', $orderId, [
-            'reference' => $order['reference'],
-        ]);
-        flash('success', 'La commande ' . $order['reference'] . ' a été placée dans la corbeille.');
-        Flight::redirect('/orders');
-    }
-
-    public static function deletePermanently($id): void
-    {
-        if (!Flight::roleAccess()->authorize('orders.delete_permanently')) return;
-        if (!form_begin()) return;
-
-        $orderId = (int) $id;
-        $order = OrderModel::find($orderId);
-        if ($order === null || !OrderModel::deletePermanently($orderId)) {
-            flash('error', 'Cette commande est introuvable ou déjà supprimée.');
-            Flight::redirect('/orders');
-            return;
-        }
-
-        AuditLogModel::log(current_user()['id'] ?? null, 'PURGE', 'order', $orderId, [
-            'reference' => $order['reference'],
-        ]);
-        flash('success', 'La commande ' . $order['reference'] . ' et ses lignes ont été supprimées définitivement.');
+        AuditLogModel::log(current_user()['id'] ?? null, 'UPDATE', 'order', (int) $id, ['status' => 'annulee']);
+        flash('success', 'La commande a été refusée.');
         Flight::redirect('/orders');
     }
 }

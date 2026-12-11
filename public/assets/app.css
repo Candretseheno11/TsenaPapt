@@ -9,11 +9,11 @@
 
 :root {
 	--soft: #f6f7f2;
-	--field-line: #8a9386;
+	--field-line: var(--line);
 	--danger: #a8432a;
 	--danger-bg: #fbeee8;
 	--danger-line: #f0d3c6;
-	--control: 44px;
+	--control: 48px;
 }
 
 .page {
@@ -21,6 +21,28 @@
 	padding-bottom: 80px;
 	font-size: 15px;
 	line-height: 1.6;
+}
+
+.app-nav {
+	height: auto;
+	min-height: 82px;
+	padding-block: 12px;
+}
+
+.app-nav .nav-links {
+	flex: 1 1 auto;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 10px 18px;
+}
+
+.app-nav .nav-actions {
+	flex: 0 0 auto;
+}
+
+.app-nav .logout-form {
+	display: inline-flex;
+	margin: 0;
 }
 
 /* ---------- Titres et en-têtes de page ---------- */
@@ -83,6 +105,16 @@
 
 .button {
 	cursor: pointer;
+}
+
+.button-danger {
+	background: var(--danger);
+	color: #fff;
+}
+
+.button-danger:hover {
+	background: #8c3520;
+	box-shadow: 0 8px 18px rgba(140, 53, 32, .14);
 }
 
 .button:disabled {
@@ -149,7 +181,7 @@
 	min-height: var(--control);
 	padding: 0 14px;
 	border: 1px solid var(--field-line);
-	border-radius: 7px;
+	border-radius: 9px;
 	background-color: #fff;
 	color: var(--ink);
 	font-family: inherit;
@@ -188,8 +220,8 @@
 .page input:focus,
 .page select:focus,
 .page textarea:focus {
-	border-color: var(--green);
-	box-shadow: 0 0 0 4px #dfe9db;
+	border-color: #8ea38b;
+	box-shadow: 0 0 0 3px rgba(73, 98, 77, 0.13);
 	outline: 2px solid transparent;
 }
 
@@ -351,18 +383,41 @@
 	white-space: nowrap;
 }
 
-.page td a {
+.page td a:not(.button) {
 	color: var(--green-dark);
 	font-weight: 700;
 }
 
-.page td a:hover {
+.page td a:not(.button):hover {
 	text-decoration: underline;
 	text-underline-offset: 3px;
 }
 
+.table-actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	align-items: center;
+	gap: 8px;
+}
+
 .inline-form {
 	margin: 0;
+}
+
+.pagination {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	margin-top: 20px;
+}
+
+.pagination > span {
+	color: var(--muted);
+	font-size: 14px;
+	font-weight: 600;
 }
 
 /* ---------- Fiche détail (dl) ---------- */
@@ -439,6 +494,22 @@
 /* ---------- Mobile ---------- */
 
 @media (max-width: 620px) {
+	.app-nav {
+		min-height: 68px;
+		gap: 12px;
+	}
+
+	.app-nav .nav-links {
+		order: 3;
+		flex-basis: 100%;
+		justify-content: flex-start;
+		gap: 8px 16px;
+	}
+
+	.app-nav .nav-actions {
+		margin-left: auto;
+	}
+
 	.page {
 		padding-top: 30px;
 		padding-bottom: 56px;
