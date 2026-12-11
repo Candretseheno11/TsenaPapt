@@ -44,29 +44,39 @@ class UserController extends RoleController
 		}
 
 		$name = trim((string) ($_POST['name'] ?? ''));
-		$email = strtolower(trim((string) ($_POST['email'] ?? '')));
 		if (mb_strlen($name) < 2 || mb_strlen($name) > 120) {
 			$this->redirectWithMessage('/profile', 'Le nom doit contenir entre 2 et 120 caractères.', 'error');
 			return;
 		}
-		if (mb_strlen($email) > 255 || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-			$this->redirectWithMessage('/profile', 'Veuillez saisir une adresse e-mail valide.', 'error');
-			return;
-		}
-
-		try {
-			$this->auth->updateUserProfile((int) $user['id'], $name, $email);
-		} catch (PDOException $exception) {
-			if ($exception->getCode() !== '23000') {
-				throw $exception;
-			}
-			$this->redirectWithMessage('/profile', 'Un compte existe déjà avec cette adresse e-mail.', 'error');
-			return;
-		}
+		$this->auth->updateUserProfile((int) $user['id'], $name, (string) $user['email']);
 
 		$_SESSION['user']['name'] = $name;
-		$_SESSION['user']['email'] = $email;
 		$this->redirectWithMessage('/profile', 'Votre profil a été mis à jour.', 'success');
+	}
+
+	public function requestEmailChange(): void
+	{
+		$user = $this->currentUser();
+		if ($user === null || !$this->hasValidCsrfToken()) {
+			$this->redirectWithMessage('/profile', 'La session a expiré. Veuillez réessayer.', 'error'); return;
+		}
+		$email = strtolower(trim((string) ($_POST['email'] ?? '')));
+		if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 255) {
+			$this->redirectWithMessage('/profile', 'Veuillez saisir une adresse e-mail valide.', 'error'); return;
+		}
+		if ($email === strtolower((string) $user['email'])) {
+			$this->redirectWithMessage('/profile', 'Cette adresse est déjà celle de votre compte.', 'error'); return;
+		}
+		if ($this->auth->findUserByEmail($email) !== null) {
+			$this->redirectWithMessage('/profile', 'Cette adresse est déjà utilisée.', 'error'); return;
+		}
+		$this->auth->changePendingEmail((int) $user['id'], $email);
+		$token = bin2hex(random_bytes(32));
+		$this->auth->issueEmailVerification((int) $user['id'], $email, hash('sha256', $token), time() + 86400);
+		$url = rtrim((string) $this->app->get('app_url'), '/') . '/verify-email/' . rawurlencode($token);
+		$entry = json_encode(['preview_id' => bin2hex(random_bytes(16)), 'date' => gmdate(DATE_ATOM), 'to' => $email, 'subject' => 'Confirmez votre nouvelle adresse e-mail', 'verification_url' => $url, 'body' => "Confirmez votre nouvelle adresse dans les prochaines 24 heures :\\n" . $url], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+		file_put_contents(dirname(__DIR__, 2) . '/mail.log', $entry . PHP_EOL, FILE_APPEND | LOCK_EX);
+		$this->redirectWithMessage('/profile', 'Un lien de confirmation a été envoyé à la nouvelle adresse. Votre adresse actuelle reste active jusque-là.', 'success');
 	}
 
 	public function changePassword(): void

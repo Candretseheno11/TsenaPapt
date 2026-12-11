@@ -21,8 +21,9 @@
 			<input id="name" name="name" type="text" autocomplete="name" maxlength="120" value="<?= e($user['name']) ?>" required>
 		</div>
 		<div class="field">
-			<label for="email">Adresse e-mail</label>
-			<input id="email" name="email" type="email" autocomplete="email" maxlength="255" value="<?= e($user['email']) ?>" required>
+			<label for="email-current">Adresse e-mail actuelle</label>
+			<input id="email-current" type="email" value="<?= e($user['email']) ?>" readonly>
+			<p class="muted">Une nouvelle adresse ne remplace celle-ci qu’après confirmation.</p>
 		</div>
 		<div class="field">
 			<label for="role">Rôle</label>
@@ -37,6 +38,12 @@
 		<div class="form-actions">
 			<button class="button button-primary" type="submit">Enregistrer le profil</button>
 		</div>
+	</form>
+	<form class="form profile-form" method="post" action="/profile/email">
+		<input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>">
+		<h2>Changer d’adresse e-mail</h2>
+		<div class="field"><label for="new-email">Nouvelle adresse e-mail</label><input id="new-email" name="email" type="email" autocomplete="email" maxlength="255" required></div>
+		<button class="button button-primary" type="submit">Envoyer le lien de confirmation</button>
 	</form>
 
 	<form class="form profile-form" method="post" action="/profile/password">

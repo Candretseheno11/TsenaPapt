@@ -31,9 +31,13 @@ $router->group('', function (Router $router) {
 	$router->post('/login', [AuthController::class, 'authenticate']);
 	$router->get('/register', [AuthController::class, 'publicRegistration']);
 	$router->post('/register', [AuthController::class, 'createPublicAccount']);
+	$router->get('/verify-email/@token:[a-f0-9]{64}', [AuthController::class, 'verifyEmail']);
+	$router->get('/verify-email/resend', [AuthController::class, 'verificationRequest']);
+	$router->post('/verify-email/resend', [AuthController::class, 'resendVerification']);
 	$router->get('/forgot-password', [AuthController::class, 'forgotPassword']);
 	$router->post('/forgot-password', [AuthController::class, 'sendPasswordReset']);
 	$router->get('/mail-preview', [AuthController::class, 'mailPreview']);
+	$router->get('/verification-mail-preview', [AuthController::class, 'verificationMailPreview']);
 	$router->get('/reset-password/@token:[a-f0-9]{64}', [AuthController::class, 'resetPassword']);
 	$router->post('/reset-password/@token:[a-f0-9]{64}', [AuthController::class, 'updatePassword']);
 	$router->post('/logout', [AuthController::class, 'logout']);
@@ -46,6 +50,7 @@ $router->group('', function (Router $router) {
 	$router->post('/users/new', [AuthController::class, 'createAccount']);
 	$router->get('/profile', [UserController::class, 'profile']);
 	$router->post('/profile', [UserController::class, 'updateProfile']);
+	$router->post('/profile/email', [UserController::class, 'requestEmailChange']);
 	$router->post('/profile/password', [UserController::class, 'changePassword']);
 
 	$router->get('/products', [ProductController::class, 'index']);

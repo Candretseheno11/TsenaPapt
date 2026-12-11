@@ -13,6 +13,7 @@ class AuthController
 	private const PASSWORD_RESET_DURATION = 3600;
 	private const PASSWORD_RESET_REQUEST_LIMIT = 3;
 	private const PASSWORD_RESET_REQUEST_WINDOW = 3600;
+	private const EMAIL_VERIFICATION_DURATION = 86400;
 
 	protected Engine $app;
 	protected AuthModel $auth;
@@ -96,7 +97,51 @@ class AuthController
 			return;
 		}
 
-		$this->redirectWithMessage('/login', 'Votre compte a été créé. Vous pouvez maintenant vous connecter.', 'success');
+		$userId = (int) $this->auth->findUserByEmail($email)['id'];
+		$this->sendVerificationLink($userId, $email, 'Vérifiez votre adresse e-mail', '/verify-email/');
+		$this->redirectWithMessage('/login', 'Un lien de vérification a été envoyé. Vérifiez votre adresse e-mail avant de vous connecter.', 'success');
+	}
+
+	public function verifyEmail(string $token): void
+	{
+		if (!$this->isValidTokenFormat($token) || !$this->auth->verifyEmail(hash('sha256', $token))) {
+			$this->redirectWithMessage('/login', 'Ce lien de vérification est invalide ou a expiré.', 'error');
+			return;
+		}
+		$this->redirectWithMessage('/login', 'Votre adresse e-mail est vérifiée. Vous pouvez vous connecter.', 'success');
+	}
+
+	public function resendVerification(): void
+	{
+		if (!$this->hasValidCsrfToken()) {
+			$this->redirectWithMessage('/verify-email/resend', 'La session a expiré. Veuillez réessayer.', 'error');
+			return;
+		}
+		$email = strtolower(trim((string) ($_POST['email'] ?? '')));
+		$user = filter_var($email, FILTER_VALIDATE_EMAIL) ? $this->auth->findUserByEmail($email) : null;
+		if ($user !== null && empty($user['email_verified_at'])) {
+			$this->sendVerificationLink((int) $user['id'], $email, 'Vérifiez votre adresse e-mail', '/verify-email/');
+		}
+		$this->redirectWithMessage('/verify-email/resend', 'Si cette adresse correspond à un compte en attente, un nouveau lien vient d’être envoyé.', 'success');
+	}
+
+	public function verificationRequest(): void
+	{
+		$this->render('resend-verification', 'Renvoyer le lien de vérification', 'Saisissez l’adresse utilisée lors de l’inscription.', [
+			'hasVerificationMailPreview' => !empty($_SESSION['email_verification_preview_id']),
+		]);
+	}
+
+	private function sendVerificationLink(int $userId, string $email, string $subject, string $pathPrefix): void
+	{
+		$token = bin2hex(random_bytes(32));
+		$this->auth->issueEmailVerification($userId, $email, hash('sha256', $token), time() + self::EMAIL_VERIFICATION_DURATION);
+		$url = rtrim((string) $this->app->get('app_url'), '/') . $pathPrefix . rawurlencode($token);
+		$previewId = bin2hex(random_bytes(16));
+		$entry = json_encode(['preview_id' => $previewId, 'date' => gmdate(DATE_ATOM), 'to' => $email, 'subject' => $subject, 'verification_url' => $url, 'body' => "Bonjour,\\n\\nConfirmez votre adresse e-mail en ouvrant ce lien (valable 24 heures) :\\n" . $url], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+		$logPath = dirname(__DIR__, 2) . '/mail.log';
+		if ($entry === false || file_put_contents($logPath, $entry . PHP_EOL, FILE_APPEND | LOCK_EX) === false) error_log('Unable to write the verification email to mail.log.');
+		else $_SESSION['email_verification_preview_id'] = $previewId;
 	}
 
 	public function authenticate(): void
@@ -112,6 +157,10 @@ class AuthController
 
 		if ($user === null || !password_verify($password, $user['password_hash'])) {
 			$this->redirectWithMessage('/login', 'Adresse e-mail ou mot de passe incorrect.', 'error');
+			return;
+		}
+		if (empty($user['email_verified_at'])) {
+			$this->redirectWithMessage('/login', 'Votre adresse e-mail n’est pas encore vérifiée. Vous pouvez demander un nouveau lien ci-dessous.', 'error');
 			return;
 		}
 
@@ -337,6 +386,27 @@ class AuthController
 		);
 	}
 
+	public function verificationMailPreview(): void
+	{
+		$previewId = (string) ($_SESSION['email_verification_preview_id'] ?? '');
+		if (preg_match('/\A[a-f0-9]{32}\z/', $previewId) !== 1) {
+			$this->redirectWithMessage('/login', 'Aucun e-mail de vérification récent n’est disponible.', 'error'); return;
+		}
+		$lines = @file(dirname(__DIR__, 2) . '/mail.log', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
+		$mail = null;
+		foreach (array_reverse($lines) as $line) {
+			$entry = json_decode($line, true);
+			if (is_array($entry) && hash_equals($previewId, (string) ($entry['preview_id'] ?? ''))) { $mail = $entry; break; }
+		}
+		$url = (string) ($mail['verification_url'] ?? '');
+		$path = parse_url($url, PHP_URL_PATH);
+		if (!is_array($mail) || !is_string($path) || preg_match('#/verify-email/([a-f0-9]{64})$#', $path, $m) !== 1 || !$this->auth->hasValidEmailVerification(hash('sha256', $m[1]))) {
+			unset($_SESSION['email_verification_preview_id']);
+			$this->redirectWithMessage('/login', 'Cet e-mail de vérification a expiré ou n’est plus disponible.', 'error'); return;
+		}
+		$this->render('mail-preview', 'Votre e-mail de vérification', 'Envoi simulé : aperçu du lien envoyé.', ['mailPreview' => ['to' => (string) $mail['to'], 'subject' => (string) $mail['subject'], 'date' => (string) $mail['date'], 'resetUrl' => $url, 'resetPath' => $path, 'linkLabel' => 'Vérifier mon adresse e-mail', 'bodyBefore' => 'Bonjour, confirmez votre adresse e-mail en cliquant sur le lien ci-dessous.', 'bodyAfter' => 'Ce lien est valable pendant 24 heures.']]);
+	}
+
 	public function resetPassword(string $token): void
 	{
 		$tokenHash = hash('sha256', $token);
@@ -451,6 +521,13 @@ class AuthController
 			$this->clearRememberCookie();
 			return;
 		}
+		if (empty($user['email_verified_at'])) {
+			unset($_SESSION['user'], $_SESSION['user_id']);
+			$this->forgetRememberedSession();
+			$this->auth->deleteRememberToken($selector);
+			$this->clearRememberCookie();
+			return;
+		}
 
 		session_regenerate_id(true);
 		$this->setSessionUser($user);
@@ -529,6 +606,11 @@ class AuthController
 		$user = $this->auth->findUserById((int) $userId);
 		if ($user === null) {
 			unset($_SESSION['user'], $_SESSION['user_id']);
+			return null;
+		}
+		if (empty($user['email_verified_at'])) {
+			unset($_SESSION['user'], $_SESSION['user_id']);
+			$this->forgetRememberedSession();
 			return null;
 		}
 

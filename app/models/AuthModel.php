@@ -129,12 +129,23 @@ class AuthModel
 			)'
 		);
 		$this->db->exec('CREATE INDEX IF NOT EXISTS remember_tokens_user_idx ON remember_tokens (user_id)');
+		$userColumns = $this->db->query('PRAGMA table_info(users)')->fetchAll(PDO::FETCH_ASSOC);
+		$columnNames = array_column($userColumns, 'name');
+		if (!in_array('email_verified_at', $columnNames, true)) {
+			$this->db->exec('ALTER TABLE users ADD COLUMN email_verified_at TEXT');
+			$this->db->exec("UPDATE users SET email_verified_at = created_at WHERE role <> 'utilisateur'");
+		}
+		if (!in_array('pending_email', $columnNames, true)) {
+			$this->db->exec('ALTER TABLE users ADD COLUMN pending_email TEXT');
+		}
+		$this->db->exec('CREATE TABLE IF NOT EXISTS email_verification_tokens (token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, email TEXT NOT NULL, expires_at INTEGER NOT NULL, used_at TEXT, created_at TEXT NOT NULL)');
+		$this->db->exec('CREATE INDEX IF NOT EXISTS email_verification_user_idx ON email_verification_tokens(user_id)');
 	}
 
 	public function findUserByEmail(string $email): ?array
 	{
 		$statement = $this->db->runQuery(
-			'SELECT id, name, email, password_hash, role, customer_id FROM users WHERE email = ? AND is_active = 1',
+			'SELECT id, name, email, password_hash, role, customer_id, email_verified_at FROM users WHERE email = ? AND is_active = 1',
 			[$email]
 		);
 		$user = $statement->fetch(PDO::FETCH_ASSOC);
@@ -145,7 +156,7 @@ class AuthModel
 	public function findUserById(int $id): ?array
 	{
 		$statement = $this->db->runQuery(
-			'SELECT id, name, email, role, customer_id FROM users WHERE id = ? AND is_active = 1',
+			'SELECT id, name, email, role, customer_id, email_verified_at, pending_email FROM users WHERE id = ? AND is_active = 1',
 			[$id]
 		);
 		$user = $statement->fetch(PDO::FETCH_ASSOC);
@@ -162,11 +173,45 @@ class AuthModel
 	): int
 	{
 		$this->db->runQuery(
-			'INSERT INTO users (name, email, password_hash, role, customer_id, created_at) VALUES (?, ?, ?, ?, ?, ?)',
-			[$name, $email, $passwordHash, $role, $customerId, gmdate('Y-m-d H:i:s')]
+			'INSERT INTO users (name, email, password_hash, role, customer_id, created_at, email_verified_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+			[$name, $email, $passwordHash, $role, $customerId, gmdate('Y-m-d H:i:s'), $role === 'utilisateur' && $customerId === null ? null : gmdate('Y-m-d H:i:s')]
 		);
 
 		return (int) $this->db->lastInsertId();
+	}
+
+	public function issueEmailVerification(int $userId, string $email, string $tokenHash, int $expiresAt): void
+	{
+		$this->db->runQuery('UPDATE email_verification_tokens SET used_at = ? WHERE user_id = ? AND used_at IS NULL', [gmdate('Y-m-d H:i:s'), $userId]);
+		$this->db->runQuery('INSERT INTO email_verification_tokens (token_hash, user_id, email, expires_at, created_at) VALUES (?, ?, ?, ?, ?)', [$tokenHash, $userId, $email, $expiresAt, gmdate('Y-m-d H:i:s')]);
+	}
+
+	public function verifyEmail(string $tokenHash): bool
+	{
+		$this->db->beginTransaction();
+		$row = $this->db->runQuery('SELECT user_id, email FROM email_verification_tokens WHERE token_hash = ? AND expires_at > ? AND used_at IS NULL', [$tokenHash, time()])->fetch(PDO::FETCH_ASSOC);
+		if (!is_array($row)) { $this->db->rollBack(); return false; }
+		$this->db->runQuery('UPDATE users SET email = ?, pending_email = NULL, email_verified_at = ? WHERE id = ?', [$row['email'], gmdate('Y-m-d H:i:s'), $row['user_id']]);
+		$this->db->runQuery('UPDATE email_verification_tokens SET used_at = ? WHERE token_hash = ?', [gmdate('Y-m-d H:i:s'), $tokenHash]);
+		$this->db->commit();
+		return true;
+	}
+
+	public function hasValidEmailVerification(string $tokenHash): bool
+	{
+		return (bool) $this->db->runQuery('SELECT 1 FROM email_verification_tokens WHERE token_hash = ? AND expires_at > ? AND used_at IS NULL', [$tokenHash, time()])->fetchColumn();
+	}
+
+	public function emailVerificationTarget(int $userId): ?string
+	{
+		$row = $this->db->runQuery('SELECT pending_email, email, email_verified_at FROM users WHERE id = ?', [$userId])->fetch(PDO::FETCH_ASSOC);
+		if (!is_array($row) || ($row['email_verified_at'] !== null && $row['pending_email'] === null)) return null;
+		return (string) ($row['pending_email'] ?? $row['email']);
+	}
+
+	public function changePendingEmail(int $userId, string $email): void
+	{
+		$this->db->runQuery('UPDATE users SET pending_email = ? WHERE id = ?', [$email, $userId]);
 	}
 
 	public function updateUserProfile(int $id, string $name, string $email): void
