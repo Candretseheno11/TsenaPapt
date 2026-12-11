@@ -66,6 +66,7 @@ class UserController extends RoleController
 
 		$_SESSION['user']['name'] = $name;
 		$_SESSION['user']['email'] = $email;
+		\AuditLogModel::log((int) $user['id'], 'UPDATE', 'user', (int) $user['id'], ['action' => 'profile_update']);
 		$this->redirectWithMessage('/profile', 'Votre profil a été mis à jour.', 'success');
 	}
 
@@ -101,6 +102,7 @@ class UserController extends RoleController
 			return;
 		}
 
+		\AuditLogModel::log((int) $user['id'], 'UPDATE', 'user', (int) $user['id'], ['action' => 'password_change']);
 		$this->redirectWithMessage('/profile', 'Votre mot de passe a été modifié.', 'success');
 	}
 

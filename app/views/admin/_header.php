@@ -7,6 +7,8 @@ $navItems = [
 	['key' => 'clients', 'href' => '/admin/clients', 'label' => 'Clients', 'icon' => '◉'],
 	['key' => 'produits', 'href' => '/admin/produits', 'label' => 'Produits', 'icon' => '▤'],
 	['key' => 'commandes', 'href' => '/admin/commandes', 'label' => 'Commandes', 'icon' => '↗'],
+	['key' => 'journal', 'href' => '/admin/journal', 'label' => 'Journal', 'icon' => '≡'],
+	['key' => 'utilisateurs', 'href' => '/admin/utilisateurs', 'label' => 'Utilisateurs', 'icon' => '◌'],
 ];
 ?>
 <!doctype html>

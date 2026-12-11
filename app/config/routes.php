@@ -34,6 +34,9 @@ $router->group('', function (Router $router) {
 	$router->get('/utilisateur', [UserController::class, 'dashboard']);
 	$router->get('/gestionnaire', [GestionnaireController::class, 'dashboard']);
 	$router->get('/admin', [AdminController::class, 'dashboard']);
+	$router->get('/admin/journal', [AdminController::class, 'auditLogs']);
+	$router->get('/admin/utilisateurs', [AdminController::class, 'users']);
+	$router->post('/admin/utilisateurs/@id:[0-9]+/role', [AdminController::class, 'changeUserRole']);
 	$router->get('/admin/@type:clients|produits|commandes', [AdminController::class, 'adminList']);
 	$router->get('/users/new', [AuthController::class, 'register']);
 	$router->post('/users/new', [AuthController::class, 'createAccount']);
@@ -52,6 +55,7 @@ $router->group('', function (Router $router) {
 	$router->get('/orders/new', [OrderController::class, 'newForm']);
 	$router->post('/orders/new', [OrderController::class, 'create']);
 	$router->post('/orders/@id:[0-9]+/approve', [OrderController::class, 'approve']);
+	$router->post('/orders/@id:[0-9]+/status', [OrderController::class, 'updateStatus']);
 	$router->post('/orders/@id:[0-9]+/delete', [OrderController::class, 'delete']);
 	$router->post('/orders/@id:[0-9]+/purge', [OrderController::class, 'deletePermanently']);
 	$router->get('/orders/@id:[0-9]+', [OrderController::class, 'show']);

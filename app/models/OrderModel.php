@@ -120,13 +120,75 @@ class OrderModel extends Model
         ];
     }
 
-    public static function approve(int $id): bool
+    public const STATUS_TRANSITIONS = [
+        'en_attente' => ['payee', 'annulee'],
+        'payee'      => ['livree', 'annulee'],
+        'livree'     => [],
+        'annulee'    => [],
+    ];
+
+    public static function canTransition(string $from, string $to): bool
+    {
+        return in_array($to, self::STATUS_TRANSITIONS[$from] ?? [], true);
+    }
+
+    public static function approve(int $id, int $userId): bool
+    {
+        return self::changeStatus($id, 'payee', $userId);
+    }
+
+    /** Change le statut de manière atomique et journalise l'historique. */
+    public static function changeStatus(int $id, string $newStatus, int $userId, ?string $note = null): bool
+    {
+        if (!isset(self::STATUSES[$newStatus])) {
+            throw new \InvalidArgumentException('Statut de commande invalide.');
+        }
+
+        $pdo = self::db();
+        try {
+            $pdo->exec('BEGIN IMMEDIATE');
+            $st = $pdo->prepare('SELECT id, status FROM orders WHERE id = ? AND deleted_at IS NULL');
+            $st->execute([$id]);
+            $order = $st->fetch();
+            if (!$order) {
+                $pdo->exec('ROLLBACK');
+                return false;
+            }
+
+            $oldStatus = (string) $order['status'];
+            if (!self::canTransition($oldStatus, $newStatus)) {
+                $pdo->exec('ROLLBACK');
+                return false;
+            }
+
+            $upd = $pdo->prepare("UPDATE orders SET status = ?, updated_at = datetime('now') WHERE id = ? AND status = ? AND deleted_at IS NULL");
+            $upd->execute([$newStatus, $id, $oldStatus]);
+            if ($upd->rowCount() !== 1) {
+                $pdo->exec('ROLLBACK');
+                return false;
+            }
+
+            $pdo->prepare('INSERT INTO order_status_history (order_id, old_status, new_status, changed_by, note) VALUES (?,?,?,?,?)')
+                ->execute([$id, $oldStatus, $newStatus, $userId, $note]);
+            $pdo->exec('COMMIT');
+            return true;
+        } catch (Throwable $e) {
+            try { $pdo->exec('ROLLBACK'); } catch (Throwable $ignore) {}
+            throw $e;
+        }
+    }
+
+    public static function statusHistory(int $orderId): array
     {
         $st = self::db()->prepare(
-            "UPDATE orders SET status = 'payee' WHERE id = ? AND status = 'en_attente' AND deleted_at IS NULL"
+            'SELECT h.old_status, h.new_status, h.changed_at, h.note, u.name AS changed_by_name, u.email AS changed_by_email
+             FROM order_status_history h
+             LEFT JOIN users u ON u.id = h.changed_by
+             WHERE h.order_id = ?
+             ORDER BY h.changed_at ASC, h.id ASC'
         );
-        $st->execute([$id]);
-        return $st->rowCount() === 1;
+        $st->execute([$orderId]);
+        return $st->fetchAll();
     }
 
     public static function softDelete(int $id): bool
@@ -212,6 +274,8 @@ class OrderModel extends Model
                 $insLine->execute([$orderId, $pid, $qty, $products[$pid]['unit_price']]);              // prix figé
                 $decStock->execute([$qty, $pid]);
             }
+            $pdo->prepare('INSERT INTO order_status_history (order_id, old_status, new_status, changed_by, note) VALUES (?,?,?,?,?)')
+                ->execute([$orderId, null, 'en_attente', $userId, 'Création de la commande']);
             $pdo->exec('COMMIT');
             return ['id' => $orderId, 'reference' => $ref];
         } catch (Throwable $e) {

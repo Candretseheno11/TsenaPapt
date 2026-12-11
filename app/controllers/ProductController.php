@@ -96,7 +96,7 @@ class ProductController
 		}
 
 		try {
-			ProductModel::create($data);
+			$productId = ProductModel::create($data);
 		} catch (PDOException $exception) {
 			$errorCode = $exception->errorInfo[1] ?? null;
 			if ($exception->getCode() !== '23000' && $errorCode !== 19) {
@@ -106,6 +106,10 @@ class ProductController
 			return;
 		}
 
+		AuditLogModel::log(current_user()['id'] ?? null, 'CREATE', 'product', $productId, [
+			'sku' => $data['sku'],
+			'name' => $data['name'],
+		]);
 		flash('success', 'Le produit a été ajouté.');
 		Flight::redirect('/products');
 	}
@@ -120,13 +124,17 @@ class ProductController
 		}
 
 		$productId = (int) $id;
-		if (!ProductModel::softDelete($productId)) {
+		$product = ProductModel::findForAdmin($productId);
+		if ($product === null || !ProductModel::softDelete($productId)) {
 			flash('error', 'Ce produit est introuvable ou déjà supprimé.');
 			Flight::redirect('/products');
 			return;
 		}
 
-		AuditLogModel::log(current_user()['id'] ?? null, 'DELETE', 'product', $productId);
+		AuditLogModel::log(current_user()['id'] ?? null, 'DELETE', 'product', $productId, [
+			'sku' => $product['sku'] ?? null,
+			'name' => $product['name'] ?? null,
+		]);
 		flash('success', 'Le produit a été placé dans la corbeille.');
 		Flight::redirect('/products');
 	}
@@ -141,6 +149,7 @@ class ProductController
 		}
 
 		$productId = (int) $id;
+		$product = ProductModel::findForAdmin($productId);
 		try {
 			if (!ProductModel::deletePermanently($productId)) {
 				flash('error', 'Ce produit est introuvable ou déjà supprimé.');
@@ -157,7 +166,10 @@ class ProductController
 			return;
 		}
 
-		AuditLogModel::log(current_user()['id'] ?? null, 'PURGE', 'product', $productId);
+		AuditLogModel::log(current_user()['id'] ?? null, 'PURGE', 'product', $productId, [
+			'sku' => $product['sku'] ?? null,
+			'name' => $product['name'] ?? null,
+		]);
 		flash('success', 'Le produit a été supprimé définitivement.');
 		Flight::redirect('/products');
 	}

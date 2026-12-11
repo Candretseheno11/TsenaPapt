@@ -124,7 +124,12 @@ class OrderController
             : OrderModel::find((int) $id);
         if (!$o) { Flight::notFound(); return; }
 
-        page('orders/show', ['o' => $o, 'lines' => OrderModel::lines((int) $id)], $o['reference']);
+        page('orders/show', [
+            'o' => $o,
+            'lines' => OrderModel::lines((int) $id),
+            'history' => OrderModel::statusHistory((int) $id),
+            'transitions' => OrderModel::STATUS_TRANSITIONS[$o['status']] ?? [],
+        ], $o['reference']);
     }
 
     public static function approve($id): void
@@ -132,15 +137,49 @@ class OrderController
         if (!Flight::roleAccess()->authorize('orders.approve')) return;
         if (!form_begin()) return;
 
-        if (!OrderModel::approve((int) $id)) {
-            flash('error', 'Cette commande est introuvable ou a déjà été validée.');
+        $orderId = (int) $id;
+        $order = OrderModel::find($orderId);
+        if ($order === null || !OrderModel::approve($orderId, (int) current_user()['id'])) {
+            flash('error', 'Cette commande est introuvable ou sa transition de statut est interdite.');
             Flight::redirect('/orders');
             return;
         }
 
-        AuditLogModel::log(current_user()['id'] ?? null, 'UPDATE', 'order', (int) $id, ['status' => 'payee']);
+        AuditLogModel::log(current_user()['id'] ?? null, 'STATUS_CHANGE', 'order', $orderId, [
+            'reference' => $order['reference'],
+            'from' => $order['status'],
+            'to' => 'payee',
+        ]);
         flash('success', 'La commande a été validée.');
         Flight::redirect('/orders');
+    }
+
+    public static function updateStatus($id): void
+    {
+        if (!Flight::roleAccess()->authorize('orders.approve')) return;
+        if (!form_begin()) return;
+
+        $orderId = (int) $id;
+        $newStatus = (string) ($_POST['status'] ?? '');
+        $order = OrderModel::find($orderId);
+        if ($order === null || !isset(OrderModel::STATUSES[$newStatus])) {
+            flash('error', 'Commande ou statut invalide.');
+            Flight::redirect('/orders/' . $orderId);
+            return;
+        }
+        if (!OrderModel::changeStatus($orderId, $newStatus, (int) current_user()['id'])) {
+            flash('error', 'Transition de statut non autorisée.');
+            Flight::redirect('/orders/' . $orderId);
+            return;
+        }
+
+        AuditLogModel::log(current_user()['id'] ?? null, 'STATUS_CHANGE', 'order', $orderId, [
+            'reference' => $order['reference'],
+            'from' => $order['status'],
+            'to' => $newStatus,
+        ]);
+        flash('success', 'Le statut de la commande a été mis à jour.');
+        Flight::redirect('/orders/' . $orderId);
     }
 
     public static function delete($id): void
