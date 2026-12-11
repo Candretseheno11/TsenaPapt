@@ -37,17 +37,23 @@ $router->group('', function (Router $router) {
 	$router->get('/admin/@type:clients|produits|commandes', [AdminController::class, 'adminList']);
 	$router->get('/users/new', [AuthController::class, 'register']);
 	$router->post('/users/new', [AuthController::class, 'createAccount']);
+	$router->get('/profile', [UserController::class, 'profile']);
+	$router->post('/profile', [UserController::class, 'updateProfile']);
+	$router->post('/profile/password', [UserController::class, 'changePassword']);
 
 	$router->get('/products', [ProductController::class, 'index']);
 	$router->get('/products/@id:[0-9]+', [ProductController::class, 'show']);
 	$router->get('/products/new', [ProductController::class, 'newForm']);
 	$router->post('/products/new', [ProductController::class, 'create']);
+	$router->post('/products/@id:[0-9]+/delete', [ProductController::class, 'delete']);
+	$router->post('/products/@id:[0-9]+/purge', [ProductController::class, 'deletePermanently']);
 
 	$router->get('/orders', [OrderController::class, 'index']);
 	$router->get('/orders/new', [OrderController::class, 'newForm']);
 	$router->post('/orders/new', [OrderController::class, 'create']);
 	$router->post('/orders/@id:[0-9]+/approve', [OrderController::class, 'approve']);
-	$router->post('/orders/@id:[0-9]+/refuse', [OrderController::class, 'refuse']);
+	$router->post('/orders/@id:[0-9]+/delete', [OrderController::class, 'delete']);
+	$router->post('/orders/@id:[0-9]+/purge', [OrderController::class, 'deletePermanently']);
 	$router->get('/orders/@id:[0-9]+', [OrderController::class, 'show']);
 
 	$router->get('/customers/new', [CustomerController::class, 'newForm']);

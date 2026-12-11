@@ -17,8 +17,9 @@ class RoleAccessService
 			'orders.create',
 			'orders.view',
 			'products.create',
+			'products.delete',
 			'orders.approve',
-			'users.create',
+			'orders.delete',
 		],
 		'administrateur' => ['*'],
 	];

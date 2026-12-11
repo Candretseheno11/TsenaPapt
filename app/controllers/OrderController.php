@@ -5,14 +5,15 @@ class OrderController
     public static function index(): void
     {
         $user = current_user();
+        $page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT);
+        $page = $page === false ? 1 : max(1, $page);
         if ($user !== null && $user['role'] === 'utilisateur') {
             if (!Flight::roleAccess()->authorize('orders.view')) return;
             $filters = self::listFiltersFromRequest();
             if ($filters === null) return;
             $results = OrderModel::forUser((int) $user['id'], $filters, $filters['page']);
             page('orders/customer-index', [
-                'orders' => $results['rows'],
-                'pagination' => $results,
+                'orders' => OrderModel::forUser((int) $user['id'], $filters, $page),
                 'filters' => $filters,
                 'statuses' => OrderModel::STATUSES,
                 'sorts' => OrderModel::SORTS,
@@ -25,8 +26,7 @@ class OrderController
         if ($filters === null) return;
         $results = OrderModel::allForStaff($filters, $filters['page']);
         page('orders/index', [
-            'orders' => $results['rows'],
-            'pagination' => $results,
+            'orders' => OrderModel::allForStaff($filters, $page),
             'filters' => $filters,
             'statuses' => OrderModel::STATUSES,
             'sorts' => OrderModel::SORTS,
@@ -152,19 +152,43 @@ class OrderController
         Flight::redirect('/orders');
     }
 
-    public static function refuse($id): void
+    public static function delete($id): void
     {
-        if (!Flight::roleAccess()->authorize('orders.approve')) return;
+        if (!Flight::roleAccess()->authorize('orders.delete')) return;
         if (!form_begin()) return;
 
-        if (!OrderModel::refuse((int) $id)) {
-            flash('error', 'Cette commande est introuvable ou a déjà été traitée.');
+        $orderId = (int) $id;
+        $order = OrderModel::find($orderId);
+        if ($order === null || !OrderModel::softDelete($orderId)) {
+            flash('error', 'Cette commande est introuvable ou déjà supprimée.');
             Flight::redirect('/orders');
             return;
         }
 
-        AuditLogModel::log(current_user()['id'] ?? null, 'UPDATE', 'order', (int) $id, ['status' => 'annulee']);
-        flash('success', 'La commande a été refusée.');
+        AuditLogModel::log(current_user()['id'] ?? null, 'DELETE', 'order', $orderId, [
+            'reference' => $order['reference'],
+        ]);
+        flash('success', 'La commande ' . $order['reference'] . ' a été placée dans la corbeille.');
+        Flight::redirect('/orders');
+    }
+
+    public static function deletePermanently($id): void
+    {
+        if (!Flight::roleAccess()->authorize('orders.delete_permanently')) return;
+        if (!form_begin()) return;
+
+        $orderId = (int) $id;
+        $order = OrderModel::find($orderId);
+        if ($order === null || !OrderModel::deletePermanently($orderId)) {
+            flash('error', 'Cette commande est introuvable ou déjà supprimée.');
+            Flight::redirect('/orders');
+            return;
+        }
+
+        AuditLogModel::log(current_user()['id'] ?? null, 'PURGE', 'order', $orderId, [
+            'reference' => $order['reference'],
+        ]);
+        flash('success', 'La commande ' . $order['reference'] . ' et ses lignes ont été supprimées définitivement.');
         Flight::redirect('/orders');
     }
 }

@@ -18,10 +18,10 @@ class ProductController
 			'category_id' => (string) ($_GET['category_id'] ?? ''),
 			'stock' => (string) ($_GET['stock'] ?? ''),
 		];
-		$results = ProductModel::search($filters, $pageNumber);
+		$page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT);
+		$page = $page === false ? 1 : max(1, $page);
 		page('products/index', [
-			'products' => $results['rows'],
-			'pagination' => $results,
+			'products' => ProductModel::search($filters, $page),
 			'categories' => ProductModel::categories(),
 			'filters' => $filters,
 		], 'Produits');
@@ -33,7 +33,10 @@ class ProductController
 			return;
 		}
 
-		$product = ProductModel::findActive((int) $id);
+		$user = current_user();
+		$product = $user !== null && $user['role'] === 'administrateur'
+			? ProductModel::findForAdmin((int) $id)
+			: ProductModel::findActive((int) $id);
 		if ($product === null) {
 			Flight::notFound();
 			return;
@@ -109,6 +112,58 @@ class ProductController
 		}
 
 		flash('success', 'Le produit a été ajouté.');
+		Flight::redirect('/products');
+	}
+
+	public static function delete($id): void
+	{
+		if (!Flight::roleAccess()->authorize('products.delete')) {
+			return;
+		}
+		if (!form_begin()) {
+			return;
+		}
+
+		$productId = (int) $id;
+		if (!ProductModel::softDelete($productId)) {
+			flash('error', 'Ce produit est introuvable ou déjà supprimé.');
+			Flight::redirect('/products');
+			return;
+		}
+
+		AuditLogModel::log(current_user()['id'] ?? null, 'DELETE', 'product', $productId);
+		flash('success', 'Le produit a été placé dans la corbeille.');
+		Flight::redirect('/products');
+	}
+
+	public static function deletePermanently($id): void
+	{
+		if (!Flight::roleAccess()->authorize('products.delete_permanently')) {
+			return;
+		}
+		if (!form_begin()) {
+			return;
+		}
+
+		$productId = (int) $id;
+		try {
+			if (!ProductModel::deletePermanently($productId)) {
+				flash('error', 'Ce produit est introuvable ou déjà supprimé.');
+				Flight::redirect('/products');
+				return;
+			}
+		} catch (PDOException $exception) {
+			$errorCode = $exception->errorInfo[1] ?? null;
+			if ($exception->getCode() !== '23000' && $errorCode !== 19) {
+				throw $exception;
+			}
+			flash('error', 'Ce produit figure dans des commandes et ne peut pas être supprimé définitivement.');
+			Flight::redirect('/products');
+			return;
+		}
+
+		AuditLogModel::log(current_user()['id'] ?? null, 'PURGE', 'product', $productId);
+		flash('success', 'Le produit a été supprimé définitivement.');
 		Flight::redirect('/products');
 	}
 

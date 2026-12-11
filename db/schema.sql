@@ -82,6 +82,8 @@ CREATE TABLE products (
   updated_at   TEXT    NOT NULL DEFAULT (datetime('now')),
   deleted_at   TEXT
 );
+-- La suppression logique conserve les références de commande.
+-- Une suppression définitive reste bloquée si order_lines référence le produit (RESTRICT).
 
 -- ---------------------------------------------------------------------
 -- ORDERS et ORDER_LINES
@@ -104,7 +106,7 @@ CREATE TABLE orders (
 
 CREATE TABLE order_lines (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
-  order_id    INTEGER NOT NULL REFERENCES orders(id)   ON DELETE CASCADE,
+  order_id    INTEGER NOT NULL REFERENCES orders(id)   ON DELETE CASCADE, -- supprimées avec une commande purgée
   product_id  INTEGER NOT NULL REFERENCES products(id) ON DELETE RESTRICT,
   quantity    INTEGER NOT NULL CHECK (quantity > 0),
   unit_price  INTEGER NOT NULL CHECK (unit_price >= 0),   -- prix figé au moment de la commande

@@ -41,9 +41,8 @@ class CustomerController
         $c = CustomerModel::findActive((int) $id);
         if (!$c) { Flight::notFound(); return; }                          // identifiant inexistant => 404
 
-        $pageNumber = pagination_page();
-        if ($pageNumber === null) return;
-        $results = OrderModel::forCustomer((int) $id, $pageNumber);
-        page('show', ['c' => $c, 'orders' => $results['rows'], 'pagination' => $results], $c['name']);
+        $page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT);
+        $page = $page === false ? 1 : max(1, $page);
+        page('show', ['c' => $c, 'orders' => OrderModel::forCustomer((int) $id, $page)], $c['name']);
     }
 }

@@ -93,11 +93,11 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [*] | 09/12/2026 | les deux |
-| Recherche textuelle avec délai de déclenchement | [*] | 08/12/2026 | ETU 2 |
-| Filtres (statut, date, catégorie) | [*] | 08/12/2026  | ETU1 |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … | … |
-| Message clair quand aucun résultat ne correspond | [*] | 08/12/2026  | ETU 2  |
+| Tri par colonne sur l'ensemble des données (côté serveur) | [*] | `Terminé`  |09/12/2026  |les deux|
+| Recherche textuelle avec délai de déclenchement | [*] | `Terminé`  |  08/12/2026 |ETU 2|
+| Filtres (statut, date, catégorie) | [*] |`Terminé`   |   08/12/2026 | ETU1|
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … |  |
+| Message clair quand aucun résultat ne correspond | [*] |  `Terminé` | 08/12/2026  |ETU 2 |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
@@ -126,12 +126,12 @@
 - [*] Champ `deleted_at` présent sur les entités concernées
 - [*] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
 - [*] Les listes et les recherches ignorent les lignes supprimées
-- [ ] Suppression définitive réservée à l'administrateur
-- [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
+- [*] Suppression définitive réservée à l'administrateur
+- [*] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
 
-…
+La suppression logique d’un produit ou d’une commande renseigne `deleted_at` et conserve les données liées. La purge définitive d’une commande supprime aussi ses lignes (`ON DELETE CASCADE`). Un produit référencé par des lignes de commande ne peut pas être purgé (`ON DELETE RESTRICT`) afin de préserver l’historique; les clés étrangères sont activées sur chaque connexion SQLite.
 
 ---
 
@@ -139,43 +139,69 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Commandes du jour | [ ] | … | … |
-| Chiffre d'affaires | [ ] | … | … |
-| Commandes en attente | [ ] | … | … |
-| Choix de la période | [ ] | … | … |
-| Graphique d'évolution adapté à la donnée | [ ] | … | … |
-| Totaux identiques à ceux des listes | [ ] | … | … |
+| Commandes du jour | [ ] |  | 09/12/2026  | ETU 2|
+| Chiffre d'affaires | [*] | `Terminé`  | 09/12/2026  |ETU 2|
+| Commandes en attente | [*] | `Terminé`  | 09/12/2026  |ETU 2|
+| Choix de la période | [*] | `Terminé` | 09/12/2026  |ETU 2|
+| Graphique d'évolution adapté à la donnée | [*] | `Terminé`  | 09/12/2026   |ETU 2|
+| Totaux identiques à ceux des listes | [*] | `Terminé` | 9/12/2026 | ETU 2  |
 
 **Type de graphique choisi et justification :** …
 
 **Requête SQL principale du tableau de bord (à coller) :**
 
 ```sql
-…
+-- Nombre total de clients
+SELECT COUNT(*)
+FROM customers
+WHERE deleted_at IS NULL;
+
+-- Nombre de produits actifs
+SELECT COUNT(*)
+FROM products
+WHERE deleted_at IS NULL
+AND is_active = 1;
+
+-- Nombre total de commandes
+SELECT COUNT(*)
+FROM orders
+WHERE deleted_at IS NULL;
+
+-- Nombre de commandes aujourd'hui
+SELECT COUNT(*)
+FROM orders
+WHERE deleted_at IS NULL
+AND order_date = date('now');
+
+-- Nombre de commandes en attente
+SELECT COUNT(*)
+FROM orders
+WHERE deleted_at IS NULL
+AND status = 'en_attente';
 ```
 
 ---
 
 ## Étape 7 : Profil et paramètres
 
-- [ ] Modification du nom et de l'e-mail
-- [ ] Changement de mot de passe avec saisie de l'ancien
-- [ ] Aucun champ « rôle » accepté dans une requête de profil
-- [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
+- [*] Modification du nom et de l'e-mail
+- [*] Changement de mot de passe avec saisie de l'ancien
+- [*] Aucun champ « rôle » accepté dans une requête de profil
+- [*] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
-**Résultat du test :** …
+**Résultat du test :** Faits
 
 ---
 
 ## Étape 8 : Navigation et retours à l'utilisateur
 
 - [ ] Fil d'Ariane sur les écrans de détail et de formulaire
-- [ ] Retour arrière et rafraîchissement sans perte de contexte
+- [*] Retour arrière et rafraîchissement sans perte de contexte
 - [ ] Message de succès et d'erreur après chaque action
 - [ ] Indicateur de chargement ou retour visuel après une action
 - [ ] État « liste vide » avec consigne
-- [ ] Aucune trace technique affichée à l'utilisateur
-- [ ] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
+- [*] Aucune trace technique affichée à l'utilisateur
+- [] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
 **Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** …
 
@@ -250,8 +276,8 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | Commande, Filtre, CRUD produit |
-| Membre 2 (ETU 2) | Login , mise en place route, design, pagination, conception base  |
+| Membre 1 (ETU 1) | Commande, Filtre, CRUD produit, user, gestionnaire |
+| Membre 2 (ETU 2) | Login , mise en place route, design, pagination, admin  |
 
 ---
 
